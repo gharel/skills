@@ -16,7 +16,7 @@ Ces conventions reprennent celles de l'ancien skill `support-creator`, adaptées
 
 ## Déroulé type d'une journée (7 h)
 
-1. **Ouverture** : `couverture`, `faisons-connaissance`, `objectifs`, `programme`.
+1. **Ouverture** : `couverture`, `faisons-connaissance`, `objectifs`, `programme`. Un tour de table sur mesure (`tourDeTable`) garde toujours en dernier une question personnelle et légère : film ou dessert préféré, dernier livre lu, loisir. Elle détend le groupe dès le début.
 2. **Chaque chapitre**, pour chaque partie du plan :
    - `chapitre` ;
    - 3 à 8 slides de contenu aux mises en page variées ;

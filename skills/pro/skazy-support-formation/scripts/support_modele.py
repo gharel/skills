@@ -137,7 +137,8 @@ TOUR_DE_TABLE = [
     "Votre prénom et votre poste",
     "Votre usage ou votre expérience sur l'outil",
     "Ce que vous attendez de la formation",
-    "Une info (passion, loisir, dessert, plat, film, livre, etc.)",
+    # Une question personnelle et légère détend le groupe : on la garde aussi dans un tour de table sur mesure.
+    "Une info : film ou dessert préféré, dernier livre lu, loisir",
 ]
 
 REGLES_BATTLE = [

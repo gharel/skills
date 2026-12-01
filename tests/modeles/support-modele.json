@@ -13,7 +13,13 @@
       "type": "couverture"
     },
     {
-      "type": "faisons-connaissance"
+      "type": "faisons-connaissance",
+      "tourDeTable": [
+        "Votre prénom et votre poste",
+        "Votre usage ou votre expérience sur l'outil",
+        "Ce que vous attendez de la formation",
+        "Une info (passion, loisir, dessert, plat, film, livre, etc.)"
+      ]
     },
     {
       "type": "objectifs",

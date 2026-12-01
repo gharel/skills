@@ -126,12 +126,12 @@ Les champs marqués `*` sont obligatoires. Les nombres entre crochets donnent la
 
 ### Ouverture
 
-| Type                   | Rôle                                                   | Champs                                                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `couverture`           | Titre, catégorie, niveau, durée, formateur, photo      | `photo`                                                                                                                                                                           |
-| `faisons-connaissance` | Présentation du formateur et tour de table             | `titre`, `infos` [0-3] : `{label, texte, lien}` (par défaut : téléphone et e-mail), `tourDeTable` [4] : textes (par défaut : prénom et poste, usage, attentes, une info), `photo` |
-| `objectifs`            | Objectifs pédagogiques numérotés, photo à droite       | `objectifs*` [3-5] : verbe en gras, `intro`, `photo`                                                                                                                              |
-| `programme`            | Parties du programme et leurs durées, sur fond couleur | `parties*` [2-8] : `{titre, duree}`, `duree`, `photo`                                                                                                                             |
+| Type                   | Rôle                                                   | Champs                                                                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `couverture`           | Titre, catégorie, niveau, durée, formateur, photo      | `photo`                                                                                                                                                                                                                               |
+| `faisons-connaissance` | Présentation du formateur et tour de table             | `titre`, `infos` [0-3] : `{label, texte, lien}` (par défaut : téléphone et e-mail), `tourDeTable` [4] : textes (par défaut : prénom et poste, usage, attentes, une info : film ou dessert préféré, dernier livre lu, loisir), `photo` |
+| `objectifs`            | Objectifs pédagogiques numérotés, photo à droite       | `objectifs*` [3-5] : verbe en gras, `intro`, `photo`                                                                                                                                                                                  |
+| `programme`            | Parties du programme et leurs durées, sur fond couleur | `parties*` [2-8] : `{titre, duree}`, `duree`, `photo`                                                                                                                                                                                 |
 
 ### Chapitres et contenus
 

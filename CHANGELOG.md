@@ -4,6 +4,11 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-01
 
+### skazy-support-formation 1.6.2
+
+- Tour de table par défaut : la dernière question devient « Une info : film ou dessert préféré, dernier livre lu, loisir ». `references/pedagogie.md` demande de garder cette question personnelle et légère dans un tour de table sur mesure.
+- Les données de comparaison au modèle (`tests/modeles/support-modele.json`) gardent le tour de table du modèle de design-skazy.
+
 ### skazy-support-formation 1.6.1
 
 - PPTX, `exercice-etapes` : le texte des étapes ne déborde plus des cartes. La hauteur des cartes dépend de l'en-tête (titre et contexte sur deux lignes la réduisent) et PowerPoint coupe les lignes plus tôt qu'un navigateur : le texte est mesuré avec une marge, puis le numéro et, si besoin, le texte rapetissent juste assez pour tenir.

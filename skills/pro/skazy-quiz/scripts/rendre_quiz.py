@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Quiz de formation : quiz.json (format Skazy Quiz v1) → JSON Skazy Quiz, lien de partage,
-fichier Kahoot (.xlsx), script Google Forms (.gs) et corrigé lisible (.md).
+fichier Kahoot (.xlsx), script Google Forms (.gs), corrigé lisible (.md) et fichier de la
+bibliothèque du projet Quiz (src/data/quizzes/<id>.ts).
 
 Usage :
-    python scripts/rendre_quiz.py quiz.json [--sortie DOSSIER] [--formats skazy,kahoot,forms,corrige] [--verifier]
+    python scripts/rendre_quiz.py quiz.json [--sortie DOSSIER] [--formats skazy,kahoot,forms,corrige,projet]
+                                            [--projet DEPOT_QUIZ] [--verifier]
 
 Le format est celui du projet Quiz de Skazy Formation (https://gharel.github.io/quiz/), décrit dans
-references/format-quiz.md. Les règles de validation reprennent celles de son éditeur.
+references/format-quiz.md. Les règles de validation reprennent celles de son éditeur. La sortie
+« projet » suit en plus les règles du dépôt gharel/quiz (references/projet-quiz.md) ; avec
+--projet, le fichier est écrit dans le dépôt et inscrit dans src/data/quizzes/index.ts.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ import re
 import secrets
 import sys
 import time
+import unicodedata
 import zlib
 from pathlib import Path
 
@@ -30,10 +35,12 @@ import charte as ch  # noqa: E402
 URL_QUIZ = "https://gharel.github.io/quiz/"
 TYPES = ("single", "multiple", "truefalse", "text", "slider", "order")
 LIBELLES = {"single": "QCM", "multiple": "Choix multiples", "truefalse": "Vrai ou faux", "text": "Réponse libre", "slider": "Curseur", "order": "Remise en ordre"}
-TEMPS = [5, 10, 15, 20, 30, 45, 60, 90, 120]
+TEMPS = [5, 10, 15, 20, 30, 40, 45, 50, 60, 90, 120]
 TEMPS_DEFAUT = {"single": 20, "multiple": 30, "truefalse": 15, "text": 30, "slider": 30, "order": 40}
 TEMPS_KAHOOT = [5, 10, 20, 30, 60, 90, 120, 240]
 CATEGORIES_QUIZ = {"bureautique", "dev", "web", "gestion", "graphisme", "ia", "nocode", "webmarketing", "data", "general"}
+NIVEAUX = {"initiation": 1, "debutant": 1, "intermediaire": 2, "avance": 3, "perfectionnement": 3, "expert": 3}
+LIBELLES_NIVEAU = {1: "Initiation", 2: "Intermédiaire", 3: "Avancé"}
 MAX = {"titre": 120, "description": 300, "question": 240, "reponse": 90, "explication": 300, "unite": 12}
 KAHOOT_QUESTION, KAHOOT_REPONSE = 120, 75
 
@@ -59,6 +66,18 @@ def categorie_quiz(nom: str, r: ch.Rapport) -> str:
         return "general"
 
 
+def niveau_quiz(valeur, r: ch.Rapport) -> int | None:
+    """Niveau du Quiz : 1 Initiation, 2 Intermédiaire, 3 Avancé (nombre ou libellé de la charte)."""
+    if valeur in (None, ""):
+        return None
+    if str(valeur).strip() in ("1", "2", "3"):
+        return int(str(valeur).strip())
+    niveau = NIVEAUX.get(ch.normaliser(str(valeur)))
+    if niveau is None:
+        r.avertir("niveau « {} » inconnu : 1 (Initiation), 2 (Intermédiaire) ou 3 (Avancé). Niveau ignoré.".format(valeur))
+    return niveau
+
+
 # ---------------------------------------------------------------- contrôle
 
 
@@ -78,6 +97,11 @@ def normaliser_quiz(brut: dict) -> tuple[dict, ch.Rapport]:
     if len(q["description"]) > MAX["description"]:
         r.erreur("description trop longue ({} caractères, {} au plus).".format(len(q["description"]), MAX["description"]))
     q["category"] = categorie_quiz(q.get("category", "general"), r)
+    niveau = niveau_quiz(q.get("level"), r)
+    if niveau:
+        q["level"] = niveau
+    else:
+        q.pop("level", None)
 
     questions = []
     for i, brute in enumerate(q["questions"], 1):
@@ -199,6 +223,7 @@ def export_skazy(q: dict) -> dict:
         "title": q["title"].strip(),
         "description": q["description"],
         "category": q["category"],
+        **({"level": q["level"]} if q.get("level") else {}),
         "questions": q["questions"],
         "createdAt": q.get("createdAt") or maintenant,
         "updatedAt": maintenant,
@@ -209,8 +234,11 @@ def export_skazy(q: dict) -> dict:
 def lien_partage(q: dict) -> str:
     """Lien qui ouvre le quiz dans l'application Quiz (mêmes données que encodeShare())."""
     questions = [{k: v for k, v in x.items() if not (k == "image" and str(v).startswith("data:"))} for x in q["questions"]]
-    donnees = json.dumps({"title": q["title"], "description": q["description"], "category": q["category"], "questions": questions},
-                         ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    quiz = {"title": q["title"], "description": q["description"], "category": q["category"]}
+    if q.get("level"):
+        quiz["level"] = q["level"]
+    quiz["questions"] = questions
+    donnees = json.dumps(quiz, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     compresseur = zlib.compressobj(9, zlib.DEFLATED, -15)
     brut = compresseur.compress(donnees) + compresseur.flush()
     code = base64.urlsafe_b64encode(brut).decode().rstrip("=")
@@ -421,7 +449,8 @@ def export_corrige(q: dict) -> str:
     lignes = ["# {}".format(q["title"]), ""]
     if q["description"]:
         lignes += [q["description"], ""]
-    lignes += ["{} questions · catégorie {}".format(len(q["questions"]), q["category"]), ""]
+    niveau = " · niveau {}".format(LIBELLES_NIVEAU[q["level"]]) if q.get("level") else ""
+    lignes += ["{} questions · catégorie {}{}".format(len(q["questions"]), q["category"], niveau), ""]
     for i, x in enumerate(q["questions"], 1):
         lignes.append("## Question {} · {}".format(i, LIBELLES[x["type"]]))
         lignes.append("")
@@ -446,11 +475,289 @@ def export_corrige(q: dict) -> str:
     return "\n".join(lignes)
 
 
+# ---------------------------------------------------------------- projet Quiz (dépôt gharel/quiz)
+
+# Durées de la bibliothèque du projet (AGENTS.md du dépôt quiz, importes.test.ts) : la première est celle par défaut.
+TEMPS_PROJET = {"truefalse": [20], "single": [40, 50], "multiple": [50], "text": [30], "slider": [30], "order": [40, 45]}
+# Durées des constructeurs de src/data/build.ts : le fichier ne les répète pas.
+TEMPS_CONSTRUCTEUR = {"truefalse": 20, "single": 40, "multiple": 50, "text": 30, "slider": 30, "order": 40}
+CONSTRUCTEURS = {"single": "qcm", "multiple": "qcm", "truefalse": "vf", "text": "saisie", "slider": "curseur", "order": "ordre"}
+QUESTION_LONGUE = 180  # caractères (intitulé et propositions) au-delà desquels un QCM passe à 50 s et une remise en ordre à 45 s
+CHAINE_TS = r"'((?:[^'\\]|\\.)*)'"
+CHAINE_JSON = r'"((?:[^"\\]|\\.)*)"'
+
+
+def normaliser_app(texte: str) -> str:
+    """Même normalisation que normalize() du Quiz (src/lib/scoring.ts) : casse, accents et ponctuation ignorés."""
+    texte = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", str(texte))).lower()
+    return re.sub(r"[^a-z0-9]+", " ", texte).strip()
+
+
+def ident_projet(q: dict) -> str:
+    """Identifiant du quiz dans la bibliothèque, tiré du titre ; il nomme aussi le fichier (« Excel : les bases » → excel-les-bases)."""
+    return ch.slug(q["title"])
+
+
+def variable_projet(ident: str) -> str:
+    morceaux = ident.split("-")
+    nom = morceaux[0] + "".join(m.capitalize() for m in morceaux[1:])
+    return nom if nom[:1].isalpha() else "quiz" + nom[:1].upper() + nom[1:]
+
+
+def preparer_projet(q: dict, r: ch.Rapport) -> dict:
+    """Copie du quiz aux conventions du projet Quiz : durées par type, apostrophe typographique, trait d'union."""
+    p = json.loads(json.dumps(q, ensure_ascii=False))
+    retouches = 0
+
+    def typo(texte: str) -> str:
+        nonlocal retouches
+        nouveau = re.sub(r"(?<=[^\W\d_])'(?=\w)", "’", texte).replace("—", "-").replace("–", "-")
+        retouches += nouveau != texte
+        return nouveau
+
+    p["title"], p["description"] = typo(p["title"]), typo(p["description"])
+    durees = []
+    for i, x in enumerate(p["questions"], 1):
+        x["text"] = typo(x["text"])
+        for cle in ("answers", "accepted", "items"):
+            if cle in x:
+                x[cle] = [typo(a) for a in x[cle]]
+        if x.get("explanation"):
+            x["explanation"] = typo(x["explanation"])
+        if (x.get("slider") or {}).get("unit"):
+            x["slider"]["unit"] = typo(x["slider"]["unit"])
+        permis = TEMPS_PROJET[x["type"]]
+        if x["time"] not in permis:
+            longueur = len(x["text"]) + sum(len(a) for a in x.get("answers") or x.get("items") or [])
+            nouveau = permis[-1] if len(permis) > 1 and longueur > QUESTION_LONGUE else permis[0]
+            durees.append("{} ({} s au lieu de {} s)".format(i, nouveau, x["time"]))
+            x["time"] = nouveau
+    if retouches:
+        r.avertir("projet : apostrophes droites ou tirets cadratins remplacés par ’ et - dans {} texte(s).".format(retouches))
+    if durees:
+        r.avertir("projet : durées ramenées à celles du projet (vrai ou faux 20 s, QCM 40 ou 50 s, choix multiples 50 s, "
+                  "réponse libre et curseur 30 s, remise en ordre 40 ou 45 s) pour les questions {}.".format(", ".join(durees)))
+    return p
+
+
+def controles_projet(p: dict, r: ch.Rapport, depot: Path | None = None) -> None:
+    """Règles du dépôt gharel/quiz (AGENTS.md et importes.test.ts) : erreurs bloquantes et avertissements."""
+    if p.get("level") not in (1, 2, 3):
+        r.erreur("projet : « level » est obligatoire (1 Initiation, 2 Intermédiaire, 3 Avancé).")
+    titre = p["title"]
+    if re.search(r"\d+\s?h\b", titre) or re.search(r"\b(Initiation|Intermédiaire|Perfectionnement|Avancé)\b", titre) or " - " in titre:
+        r.erreur("projet : titre « {} » : « Sujet » ou « Sujet : angle », sans durée, client ni niveau (le niveau va dans « level »).".format(titre))
+    if len(p["description"]) < 40:
+        r.erreur("projet : description d'une phrase, 40 caractères au moins ({} reçus).".format(len(p["description"])))
+    if len(p["questions"]) not in (10, 12):
+        r.avertir("projet : {} questions ; le projet en compte 10 par quiz (12 pour Microsoft 365).".format(len(p["questions"])))
+    manquants = [LIBELLES[t] for t in TYPES if t not in {x["type"] for x in p["questions"]}]
+    if manquants:
+        r.avertir("projet : mélangez les six types de questions ; absents : {}.".format(", ".join(manquants)))
+
+    simples = plus_longue = 0
+    for i, x in enumerate(p["questions"], 1):
+        ou = "projet, question {}".format(i)
+        t = x["type"]
+        textes = [x["text"], x.get("explanation") or ""] + list(x.get("answers") or x.get("items") or [])
+        if any('"' in a for a in textes):
+            r.avertir("{} : guillemets droits, à remplacer par « » (sauf dans du code).".format(ou))
+        if t in ("single", "multiple"):
+            reponses, bonnes = x["answers"], x["correct"]
+            if any(a.startswith("*") for a in reponses):
+                r.erreur("{} : une proposition ne peut pas commencer par « * » (marque de la bonne réponse dans le projet).".format(ou))
+            if len({a.strip().lower() for a in reponses}) != len(reponses):
+                r.erreur("{} : deux propositions identiques.".format(ou))
+            longueurs = [len(a) for a in reponses]
+            bonnes_l = [longueurs[k] for k in bonnes]
+            mauvaises = [n for k, n in enumerate(longueurs) if k not in bonnes]
+            if not mauvaises:
+                continue
+            if t == "single":
+                simples += 1
+                plus_longue += all(n < bonnes_l[0] for k, n in enumerate(longueurs) if k != bonnes[0])
+                if bonnes_l[0] > max(mauvaises) * 1.25 and bonnes_l[0] - max(mauvaises) > 10:
+                    r.erreur("{} : la bonne réponse ({} caractères) se repère à sa longueur (la plus longue des autres en a {}). "
+                             "Raccourcissez-la ou mettez la précision dans l'explication.".format(ou, bonnes_l[0], max(mauvaises)))
+            elif min(bonnes_l) > max(mauvaises) or sum(bonnes_l) / len(bonnes_l) > sum(mauvaises) / len(mauvaises) * 1.5 + 5:
+                r.erreur("{} : les bonnes réponses se repèrent à leur longueur : équilibrez les propositions.".format(ou))
+        elif t == "truefalse" and x["text"].endswith("?"):
+            r.erreur("{} : un vrai ou faux est une affirmation, sans point d'interrogation.".format(ou))
+        elif t == "text" and not all(normaliser_app(a) for a in x["accepted"]):
+            r.erreur("{} : une réponse acceptée ne contient ni lettre ni chiffre.".format(ou))
+        elif t == "slider":
+            s = x["slider"]
+            pas = (float(s["answer"]) - float(s["min"])) / float(s["step"])
+            if abs(pas - round(pas)) > 1e-9:
+                r.erreur("{} : la bonne réponse du curseur doit tomber sur un pas (min + k × step).".format(ou))
+        elif t == "order" and len(set(x["items"])) != len(x["items"]):
+            r.erreur("{} : deux éléments identiques à remettre en ordre.".format(ou))
+    if simples >= 4 and plus_longue / simples > 0.3:
+        r.avertir("projet : la bonne réponse est la plus longue dans {} QCM sur {} ; le projet en tolère 30 % au plus.".format(plus_longue, simples))
+
+    if depot is not None:
+        if not est_depot_quiz(depot):
+            r.erreur("projet : « {} » n'est pas le dépôt quiz (src/data/build.ts ou src/data/quizzes/index.ts introuvable).".format(depot))
+            return
+        biblio = lire_bibliotheque(depot)
+        ident = ident_projet(p)
+        if ident in biblio["ids"] or (depot / "src/data/quizzes" / (ident + ".ts")).exists():
+            r.erreur("projet : l'identifiant « {} » existe déjà dans la bibliothèque : changez le titre, ou modifiez le quiz existant à la main.".format(ident))
+        if normaliser_app(p["title"]) in biblio["titres"]:
+            r.erreur("projet : un quiz de la bibliothèque porte déjà le titre « {} ».".format(p["title"]))
+        if p["description"] in biblio["descriptions"]:
+            r.erreur("projet : la description est déjà celle d'un autre quiz.")
+        for i, x in enumerate(p["questions"], 1):
+            autre = biblio["questions"].get(normaliser_app(x["text"]))
+            if autre:
+                r.erreur("projet, question {} : « {} » figure déjà dans {} (aucune question répétée d'un quiz à l'autre).".format(i, x["text"], autre))
+
+
+def est_depot_quiz(depot: Path) -> bool:
+    return (depot / "src/data/build.ts").is_file() and (depot / "src/data/quizzes/index.ts").is_file()
+
+
+def lire_bibliotheque(depot: Path) -> dict:
+    """Identifiants, titres, descriptions et intitulés des quiz déjà présents dans src/data/quizzes."""
+    biblio = {"ids": set(), "titres": set(), "descriptions": set(), "questions": {}}
+
+    def ts(s: str) -> str:
+        return re.sub(r"\\(.)", r"\1", s)
+
+    def js(s: str) -> str:
+        return json.loads('"' + s + '"')
+
+    for f in sorted((depot / "src/data/quizzes").glob("*.ts")):
+        if f.name.endswith(".test.ts") or f.name == "index.ts":
+            continue
+        texte = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"\bquiz\(\s*" + r",\s*".join([CHAINE_TS] * 4), texte):
+            ident, _, titre, description = (ts(g) for g in m.groups())
+            biblio["ids"].add(ident)
+            biblio["titres"].add(normaliser_app(titre))
+            biblio["descriptions"].add(description)
+        for m in re.finditer(r"\b(?:qcm|vf|saisie|curseur|ordre)\(\s*" + CHAINE_TS, texte):
+            biblio["questions"].setdefault(normaliser_app(ts(m.group(1))), f.stem)
+        for m in re.finditer(r'"(id|title|description|text)":\s*' + CHAINE_JSON, texte):
+            cle, valeur = m.group(1), js(m.group(2))
+            if cle == "id":
+                biblio["ids"].add(valeur)
+            elif cle == "title":
+                biblio["titres"].add(normaliser_app(valeur))
+            elif cle == "description":
+                biblio["descriptions"].add(valeur)
+            else:
+                biblio["questions"].setdefault(normaliser_app(valeur), f.stem)
+    return biblio
+
+
+def chaine_ts(texte) -> str:
+    return "'" + str(texte).replace("\\", "\\\\").replace("'", "\\'").replace("\r", "").replace("\n", "\\n") + "'"
+
+
+def nombre_ts(v) -> str:
+    return str(int(v)) if float(v).is_integer() else repr(float(v))
+
+
+def export_projet(p: dict) -> str:
+    """Fichier src/data/quizzes/<id>.ts écrit avec les constructeurs de src/data/build.ts (fins de ligne \\n)."""
+    lignes = []
+    for x in p["questions"]:
+        t = x["type"]
+        options = []
+        if x["time"] != TEMPS_CONSTRUCTEUR[t]:
+            options.append("time: {}".format(x["time"]))
+        if x.get("points", 1) != 1:
+            options.append("points: {}".format(x["points"]))
+        if x.get("image"):
+            options.append("image: " + chaine_ts(x["image"]))
+        if x.get("explanation"):
+            options.append("explanation: " + chaine_ts(x["explanation"]))
+        fin = (", { " + ", ".join(options) + " }") if options else ""
+        debut = "  {}({}".format(CONSTRUCTEURS[t], chaine_ts(x["text"]))
+        if t in ("single", "multiple"):
+            lignes.append(debut + ", [")
+            lignes += ["    {},".format(chaine_ts(("*" if k in x["correct"] else "") + a)) for k, a in enumerate(x["answers"])]
+            lignes.append("  ]{}),".format(fin))
+        elif t == "order":
+            lignes.append(debut + ", [")
+            lignes += ["    {},".format(chaine_ts(a)) for a in x["items"]]
+            lignes.append("  ]{}),".format(fin))
+        elif t == "truefalse":
+            lignes.append("{}, {}{}),".format(debut, "true" if x["truth"] else "false", fin))
+        elif t == "text":
+            lignes.append("{}, [{}]{}),".format(debut, ", ".join(chaine_ts(a) for a in x["accepted"]), fin))
+        elif t == "slider":
+            s = x["slider"]
+            valeurs = ", ".join("{}: {}".format(k, nombre_ts(s[k])) for k in ("min", "max", "step", "answer", "tolerance"))
+            if s.get("unit"):
+                valeurs += ", unit: " + chaine_ts(s["unit"])
+            lignes += [debut + ", {", "    {},".format(valeurs), "  }}{}),".format(fin)]
+    utilises = sorted({CONSTRUCTEURS[x["type"]] for x in p["questions"]} | {"quiz"})
+    niveau = ", {}".format(p["level"]) if p.get("level", 1) != 1 else ""
+    entete = [
+        "import {{ {} }} from '../build';".format(", ".join(utilises)),
+        "",
+        "export default quiz({}, {}, {},".format(chaine_ts(ident_projet(p)), chaine_ts(p["category"]), chaine_ts(p["title"])),
+        "  {}, [".format(chaine_ts(p["description"])),
+    ]
+    return "\n".join(entete + lignes + ["]{});".format(niveau), ""])
+
+
+def inscrire_index(contenu: str, ident: str, variable: str) -> str | None:
+    """Ajoute l'import (ordre alphabétique) et le quiz dans BUILTIN_QUIZZES, avant les quiz importés ; None si index.ts est inattendu."""
+    nl = "\r\n" if "\r\n" in contenu else "\n"
+    if re.search(r"\b{}\b".format(re.escape(variable)), contenu):
+        return None
+    lignes = contenu.split(nl)
+    imports = [k for k, ligne in enumerate(lignes) if re.fullmatch(r"import \w+ from '\./[^']+';", ligne)]
+    if not imports or not re.search(r"BUILTIN_QUIZZES\b[^=]*=\s*\[[^\]]*\]", contenu):
+        return None
+    position = next((k for k in imports if re.search(r"'\./([^']+)'", lignes[k]).group(1) > ident), imports[-1] + 1)
+    lignes.insert(position, "import {} from './{}';".format(variable, ident))
+    contenu = nl.join(lignes)
+    tableau = re.search(r"(BUILTIN_QUIZZES\b[^=]*=\s*\[)([^\]]*)(\])", contenu)
+    elements = [e.strip() for e in tableau.group(2).split(",") if e.strip()]
+    rang = next((k for k, e in enumerate(elements) if e.startswith("...")), len(elements))
+    elements.insert(rang, variable)
+    return contenu[: tableau.start(2)] + ", ".join(elements) + contenu[tableau.end(2):]
+
+
+def ajouter_au_projet(depot: Path, p: dict, contenu: str, r: ch.Rapport) -> list[Path]:
+    """Écrit src/data/quizzes/<id>.ts (fins de ligne CRLF, comme le dépôt) et l'inscrit dans index.ts."""
+    ident = ident_projet(p)
+    variable = variable_projet(ident)
+    fichier = depot / "src/data/quizzes" / (ident + ".ts")
+    index = depot / "src/data/quizzes/index.ts"
+    if fichier.exists():
+        r.erreur("projet : {} existe déjà ; rien n'est écrasé.".format(fichier))
+        return []
+    nouvel_index = inscrire_index(index.read_bytes().decode("utf-8"), ident, variable)
+    if nouvel_index is None:
+        r.erreur("projet : index.ts n'a pas la forme attendue (ou « {} » y figure déjà). Ajoutez à la main "
+                 "« import {} from './{}'; » et « {} » dans BUILTIN_QUIZZES.".format(variable, variable, ident, variable))
+        return []
+    fichier.write_bytes(contenu.replace("\n", "\r\n").encode("utf-8"))
+    index.write_bytes(nouvel_index.encode("utf-8"))
+    return [fichier, index]
+
+
 # ---------------------------------------------------------------- programme principal
 
 
-def rendre(chemin_json: str, sortie: str | None = None, formats=("skazy", "kahoot", "forms", "corrige")) -> tuple[list[Path], str]:
+def verifier(q: dict, rapport: ch.Rapport, formats, projet: str | None = None) -> dict | None:
+    """Contrôles propres à la sortie « projet » ; renvoie la copie du quiz aux conventions du projet, ou None."""
+    if "projet" not in formats and not projet:
+        return None
+    p = preparer_projet(q, rapport)
+    controles_projet(p, rapport, Path(projet) if projet else None)
+    return p
+
+
+def rendre(chemin_json: str, sortie: str | None = None, formats=("skazy", "kahoot", "forms", "corrige"),
+           projet: str | None = None) -> tuple[list[Path], str]:
     q, rapport = normaliser_quiz(ch.lire_json(chemin_json))
+    p = verifier(q, rapport, formats, projet) if rapport.ok else None
     if not rapport.ok:
         rapport.afficher()
         raise SystemExit(1)
@@ -478,24 +785,40 @@ def rendre(chemin_json: str, sortie: str | None = None, formats=("skazy", "kahoo
         f = dossier / (base + ".corrige.md")
         f.write_text(export_corrige(q), encoding="utf-8")
         fichiers.append(f)
+    if p is not None:
+        contenu = export_projet(p)
+        f = dossier / (ident_projet(p) + ".ts")
+        f.write_bytes(contenu.replace("\n", "\r\n").encode("utf-8"))
+        fichiers.append(f)
+        if projet:
+            fichiers += ajouter_au_projet(Path(projet), p, contenu, rapport)
+            if not rapport.ok:
+                rapport.afficher()
+                raise SystemExit(1)
     rapport.afficher()
     return fichiers, lien
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Quiz Skazy Formation : JSON → Skazy Quiz, Kahoot, Google Forms, corrigé.")
+    parser = argparse.ArgumentParser(description="Quiz Skazy Formation : JSON → Skazy Quiz, Kahoot, Google Forms, corrigé, projet Quiz.")
     parser.add_argument("json", help="fichier quiz.json au format Skazy Quiz v1 (voir references/format-quiz.md)")
     parser.add_argument("--sortie", help="dossier de sortie (par défaut : celui du JSON)")
-    parser.add_argument("--formats", default="skazy,kahoot,forms,corrige", help="skazy, kahoot, forms, corrige (séparés par des virgules)")
+    parser.add_argument("--formats", default="skazy,kahoot,forms,corrige",
+                        help="skazy, kahoot, forms, corrige, projet (séparés par des virgules)")
+    parser.add_argument("--projet", metavar="DEPOT_QUIZ",
+                        help="dépôt gharel/quiz du poste : y écrit src/data/quizzes/<id>.ts et l'inscrit dans index.ts (active le format projet)")
     parser.add_argument("--verifier", action="store_true", help="contrôle le JSON sans rien produire")
     args = parser.parse_args()
+    formats = [x.strip() for x in args.formats.split(",") if x.strip()]
     if args.verifier:
         q, rapport = normaliser_quiz(ch.lire_json(args.json))
+        if rapport.ok:
+            verifier(q, rapport, formats, args.projet)
         rapport.afficher()
         if rapport.ok:
             print("Quiz valide : {} questions.".format(len(q["questions"])))
         raise SystemExit(0 if rapport.ok else 1)
-    fichiers, lien = rendre(args.json, args.sortie, [x.strip() for x in args.formats.split(",") if x.strip()])
+    fichiers, lien = rendre(args.json, args.sortie, formats, args.projet)
     for f in fichiers:
         print(f)
     print("Lien du quiz : " + lien)

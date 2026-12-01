@@ -1,6 +1,7 @@
 import io
 import json
 
+import pytest
 from conftest import SKILLS
 
 import rendre_quiz as rq
@@ -115,3 +116,170 @@ def test_conversion_curseur_et_ordre():
     c = rq.en_choix(ordre, 1)
     assert c["choix"][c["bonnes"][0]] == "a → b → c"
     assert len(set(c["choix"])) == len(c["choix"])
+
+
+# ---------------------------------------------------------------- niveau et projet Quiz (dépôt gharel/quiz)
+
+
+def qcm(texte, reponses, bonne, **extra):
+    return {"type": "single", "text": texte, "answers": reponses, "correct": [bonne], **extra}
+
+
+def quiz_projet():
+    """Quiz conforme aux règles du projet Quiz : 10 questions, six types, niveau."""
+    return {
+        "title": "Power BI : premiers rapports",
+        "description": "Sources de données, Power Query, visuels et publication : les bases d'un premier rapport.",
+        "category": "data",
+        "level": "Intermédiaire",
+        "questions": [
+            qcm("Quel outil nettoie les données avant leur chargement ?", ["Le volet Filtres", "L'éditeur Power Query", "La vue Modèle", "Le volet Format"], 1,
+                explanation="Power Query prépare les données — types, colonnes, fusions."),
+            {"type": "truefalse", "text": "Un rapport peut combiner un fichier Excel et une base SQL.", "truth": True, "time": 15},
+            qcm("Quel langage sert à écrire une mesure ?", ["SQL", "Python", "DAX", "VBA"], 2, time=20),
+            {"type": "multiple", "text": "Lesquels sont des visuels de Power BI ?", "answers": ["Carte", "Jauge", "Macro", "Matrice"], "correct": [0, 1, 3]},
+            {"type": "text", "text": "Où publie-t-on un rapport pour le partager ?", "accepted": ["Power BI Service", "service Power BI"]},
+            {"type": "truefalse", "text": "Une mesure ignore les filtres du visuel qui l'affiche.", "truth": False},
+            {"type": "order", "text": "Remettez dans l'ordre les étapes d'un premier rapport.", "items": ["Se connecter", "Transformer", "Créer les visuels", "Publier"]},
+            {"type": "slider", "text": "Combien de vues propose la barre de gauche ?", "slider": {"min": 1, "max": 8, "step": 1, "answer": 4, "tolerance": 0}},
+            qcm("Que représente le trait entre deux tables ?", ["Une relation", "Une fusion", "Un filtre", "Une colonne"], 0, points=2),
+            qcm("Quel visuel met en avant une seule valeur ?", ["La matrice", "Le segment", "La carte", "Le nuage de points"], 2),
+        ],
+    }
+
+
+def test_niveau_dans_l_export_et_le_lien():
+    q, rapport = rq.normaliser_quiz(quiz_projet())
+    assert rapport.erreurs == []
+    assert q["level"] == 2
+    assert rq.export_skazy(q)["quiz"]["level"] == 2
+    assert rq.lire_lien(rq.lien_partage(q))["level"] == 2
+    assert "Intermédiaire" in rq.export_corrige(q)
+    sans, rapport = rq.normaliser_quiz({**quiz_projet(), "level": "expert confirmé"})
+    assert "level" not in sans and "level" not in rq.lire_lien(rq.lien_partage(sans))
+    assert any("niveau" in a for a in rapport.avertissements)
+
+
+def test_temps_de_l_editeur():
+    donnees = quiz_projet()
+    donnees["questions"][0]["time"] = 40
+    donnees["questions"][3]["time"] = 50
+    q, rapport = rq.normaliser_quiz(donnees)
+    assert [q["questions"][0]["time"], q["questions"][3]["time"]] == [40, 50]
+    assert not any("ramené" in a for a in rapport.avertissements)
+
+
+def test_projet_fichier_ts():
+    q, rapport = rq.normaliser_quiz(quiz_projet())
+    p = rq.preparer_projet(q, rapport)
+    rq.controles_projet(p, rapport)
+    assert rapport.erreurs == []
+    # Durées du projet, apostrophes typographiques et trait d'union
+    assert [x["time"] for x in p["questions"]][:4] == [40, 20, 40, 50]
+    assert p["questions"][0]["answers"][1] == "L’éditeur Power Query"
+    assert "—" not in p["questions"][0]["explanation"]
+    assert q["questions"][0]["answers"][1] == "L'éditeur Power Query"  # le quiz d'origine (Kahoot, Forms) reste intact
+    ts = rq.export_projet(p)
+    assert ts.startswith("import { curseur, ordre, qcm, quiz, saisie, vf } from '../build';\n\n")
+    assert "export default quiz('power-bi-premiers-rapports', 'data', 'Power BI : premiers rapports',\n" in ts
+    assert "    '*L’éditeur Power Query',\n" in ts
+    assert "    '*Carte',\n    '*Jauge',\n    'Macro',\n    '*Matrice',\n" in ts
+    assert "vf('Une mesure ignore les filtres du visuel qui l’affiche.', false)," in ts
+    assert "saisie('Où publie-t-on un rapport pour le partager ?', ['Power BI Service', 'service Power BI'])," in ts
+    assert "    min: 1, max: 8, step: 1, answer: 4, tolerance: 0,\n  })," in ts
+    assert "], { points: 2 })," in ts
+    assert "time:" not in ts  # durées des constructeurs, non répétées
+    assert ts.endswith("], 2);\n")
+
+
+def test_projet_chaines_echappees():
+    donnees = quiz_projet()
+    donnees["questions"][4]["accepted"] = ["C:\\Données", "'quote'"]
+    q, rapport = rq.normaliser_quiz(donnees)
+    ts = rq.export_projet(rq.preparer_projet(q, rapport))
+    assert "['C:\\\\Données', '\\'quote\\'']" in ts
+
+
+def test_projet_regles():
+    donnees = quiz_projet()
+    donnees["title"] = "Power BI Initiation - 7 h"
+    donnees["description"] = "Trop courte."
+    del donnees["level"]
+    donnees["questions"][1]["text"] = "Un rapport peut-il combiner plusieurs sources ?"
+    donnees["questions"][2]["answers"][2] = "DAX, le langage des formules et des mesures"
+    donnees["questions"][7]["slider"]["step"] = 2
+    donnees["questions"][8]["answers"][1] = "*Une fusion"
+    donnees["questions"] = donnees["questions"][:9]
+    q, rapport = rq.normaliser_quiz(donnees)
+    rq.controles_projet(rq.preparer_projet(q, rapport), rapport)
+    textes = " ".join(rapport.erreurs)
+    for attendu in ("« level »", "sans durée", "40 caractères", "affirmation", "se repère à sa longueur", "tomber sur un pas", "« * »"):
+        assert attendu in textes, attendu
+    assert any("9 questions" in a for a in rapport.avertissements)
+
+
+def depot_quiz(racine):
+    """Dépôt quiz réduit : constructeurs, index.ts (CRLF) et deux quiz existants."""
+    quizzes = racine / "src" / "data" / "quizzes"
+    quizzes.mkdir(parents=True)
+    (racine / "src" / "data" / "build.ts").write_text("// constructeurs\n", encoding="utf-8")
+    index = (
+        "import type { Quiz } from '../../lib/types';\r\n"
+        "import cyber from './cyber';\r\n"
+        "import imported from './importes';\r\n"
+        "import scrum from './scrum';\r\n"
+        "\r\n"
+        "export const BUILTIN_QUIZZES: Quiz[] = [cyber, scrum, ...imported];\r\n"
+    )
+    (quizzes / "index.ts").write_bytes(index.encode("utf-8"))
+    (quizzes / "cyber.ts").write_text(
+        "export default quiz('cybersecurite', 'web', 'Cybersécurité : les bons réflexes',\n"
+        "  'Hameçonnage, mots de passe, double authentification : les gestes simples.', [\n"
+        "  qcm('Que représente le trait entre deux TABLES ?', ['*a', 'b']),\n"
+        "]);\n",
+        encoding="utf-8",
+    )
+    (quizzes / "importes.ts").write_text(
+        'const IMPORTED_QUIZZES: Quiz[] = [\n {\n  "id": "excel-bases",\n  "title": "Excel : les bases",\n'
+        '  "questions": [{ "id": "k1", "text": "Quel visuel met en avant une seule valeur ?" }]\n }\n];\n',
+        encoding="utf-8",
+    )
+    return racine
+
+
+def test_projet_doublons_avec_la_bibliotheque(tmp_path):
+    depot = depot_quiz(tmp_path / "quiz")
+    q, rapport = rq.normaliser_quiz({**quiz_projet(), "title": "Cybersécurité : les bons réflexes"})
+    rq.controles_projet(rq.preparer_projet(q, rapport), rapport, depot)
+    textes = " ".join(rapport.erreurs)
+    assert "identifiant" not in textes  # « cybersecurite-les-bons-reflexes » diffère de « cybersecurite »
+    assert "porte déjà le titre" in textes
+    assert "question 9" in textes and "cyber" in textes  # casse ignorée
+    assert "question 10" in textes and "importes" in textes
+    q, rapport = rq.normaliser_quiz(quiz_projet())
+    rq.controles_projet(rq.preparer_projet(q, rapport), rapport, tmp_path / "ailleurs")
+    assert any("n'est pas le dépôt quiz" in e for e in rapport.erreurs)
+
+
+def test_projet_inscription_dans_le_depot(tmp_path):
+    depot = depot_quiz(tmp_path / "quiz")
+    donnees = quiz_projet()
+    donnees["questions"] = donnees["questions"][:8] + [
+        qcm("Quel volet règle les couleurs d'un visuel ?", ["Format", "Filtres", "Champs", "Signets"], 0),
+        qcm("Quel fichier enregistre un rapport Power BI Desktop ?", [".pbix", ".xlsx", ".pptx", ".docx"], 0),
+    ]
+    source = tmp_path / "quiz.json"
+    source.write_text(json.dumps(donnees, ensure_ascii=False), encoding="utf-8")
+    fichiers, _ = rq.rendre(str(source), str(tmp_path / "sorties"), ["corrige"], projet=str(depot))
+    ajoute = depot / "src" / "data" / "quizzes" / "power-bi-premiers-rapports.ts"
+    assert ajoute in fichiers and (tmp_path / "sorties" / "power-bi-premiers-rapports.ts") in fichiers
+    brut = ajoute.read_bytes()
+    assert b"\r\n" in brut and b"\n" not in brut.replace(b"\r\n", b"")
+    index = (depot / "src" / "data" / "quizzes" / "index.ts").read_bytes().decode("utf-8")
+    assert "import imported from './importes';\r\nimport powerBiPremiersRapports from './power-bi-premiers-rapports';\r\nimport scrum" in index
+    assert "[cyber, scrum, powerBiPremiersRapports, ...imported];\r\n" in index
+    assert "\n" not in index.replace("\r\n", "")
+    # Rien n'est écrasé
+    with pytest.raises(SystemExit):
+        rq.rendre(str(source), str(tmp_path / "sorties"), ["corrige"], projet=str(depot))
+    assert index == (depot / "src" / "data" / "quizzes" / "index.ts").read_bytes().decode("utf-8")

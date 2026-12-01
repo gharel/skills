@@ -1,6 +1,6 @@
 # Règles de rédaction des questions
 
-Ces règles reprennent celles de l'ancien skill `qcm-creator`, étendues aux six types de questions du Quiz Skazy.
+Ces règles reprennent celles de l'ancien skill `qcm-creator`, étendues aux six types de questions du Quiz Skazy. Pour un quiz ajouté à la bibliothèque du projet Quiz, [projet-quiz.md](projet-quiz.md) les complète et l'emporte en cas de différence (nombre de questions, mélange des types, durées, distracteurs).
 
 ## Fidélité au support
 
@@ -69,7 +69,8 @@ Longueurs :
   - il est clairement faux ;
   - il ne crée aucune ambiguïté ;
   - il ne rend pas la bonne réponse évidente ;
-  - le contexte n'est ni formel, ni certifiant, ni sensible.
+  - le contexte n'est ni formel, ni certifiant, ni sensible ;
+  - le quiz ne va pas dans la bibliothèque du projet Quiz, qui n'en accepte aucun.
 
 ## Vrai ou faux (`truefalse`)
 
@@ -100,7 +101,8 @@ Pour chaque question, une explication courte, de 300 caractères au plus, qui di
 | `slider`    | 30 s             |
 | `order`     | 40 s             |
 
-- Valeurs de temps possibles : 5, 10, 15, 20, 30, 45, 60, 90 ou 120 s.
+- Valeurs de temps possibles : 5, 10, 15, 20, 30, 40, 45, 50, 60, 90 ou 120 s.
+- Quiz ajouté au projet Quiz : durées du projet (vrai ou faux 20 s, QCM 40 s ou 50 s si longue, choix multiples 50 s, réponse libre et curseur 30 s, remise en ordre 40 s ou 45 s), voir [projet-quiz.md](projet-quiz.md).
 - Points : 1 (standard), 2 (question importante, double) ou 0 (question d'échauffement sans points).
 
 ## Contrôle avant de livrer

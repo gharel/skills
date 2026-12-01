@@ -10,13 +10,14 @@ C'est le format d'import et d'export du Quiz de Skazy Formation (https://gharel.
     "title": "Excel : les bases",
     "description": "Vérifiez vos acquis…",
     "category": "bureautique",
+    "level": 1,
     "questions": [
       {
         "type": "single",
         "text": "…",
         "answers": ["…", "…", "…", "…"],
         "correct": [1],
-        "time": 20,
+        "time": 40,
         "points": 1,
         "explanation": "…"
       }
@@ -25,7 +26,7 @@ C'est le format d'import et d'export du Quiz de Skazy Formation (https://gharel.
 }
 ```
 
-L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, description, category, questions}` seul est aussi accepté. Les champs `id`, `createdAt` et `updatedAt` sont facultatifs : l'application les régénère à l'import.
+L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, description, category, level, questions}` seul est aussi accepté. Les champs `id`, `createdAt` et `updatedAt` sont facultatifs : l'application les régénère à l'import.
 
 ## Le quiz
 
@@ -34,18 +35,19 @@ L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, descrip
 | `title`       | oui         | Titre, 120 caractères au plus                                                                                                                                                                                                                  |
 | `description` | conseillé   | Une phrase, 300 caractères au plus                                                                                                                                                                                                             |
 | `category`    | conseillé   | `bureautique`, `data`, `dev`, `gestion`, `graphisme`, `ia`, `nocode`, `webmarketing`, `web` ou `general`. Le script accepte aussi les noms des catégories Skazy Formation : « Marketing » donne `webmarketing`, « Développement » donne `dev`. |
+| `level`       | conseillé   | Niveau, affiché en pastilles : `1` Initiation, `2` Intermédiaire, `3` Avancé. Le script accepte aussi ces libellés. **Obligatoire** pour un quiz ajouté au projet Quiz.                                                                        |
 | `questions`   | oui         | Liste des questions                                                                                                                                                                                                                            |
 
 ## Champs communs des questions
 
-| Champ         | Obligatoire | Contenu                                                                                         |
-| ------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| `type`        | oui         | `single`, `multiple`, `truefalse`, `text`, `slider` ou `order`                                  |
-| `text`        | oui         | Intitulé, 240 caractères au plus                                                                |
-| `time`        | conseillé   | Secondes : 5, 10, 15, 20, 30, 45, 60, 90 ou 120. Une autre valeur est ramenée à la plus proche. |
-| `points`      | conseillé   | `1` standard, `2` double, `0` sans points                                                       |
-| `explanation` | conseillé   | Explication affichée après la réponse, 300 caractères au plus                                   |
-| `image`       | non         | URL `https://…` d'une illustration                                                              |
+| Champ         | Obligatoire | Contenu                                                                                                 |
+| ------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `type`        | oui         | `single`, `multiple`, `truefalse`, `text`, `slider` ou `order`                                          |
+| `text`        | oui         | Intitulé, 240 caractères au plus                                                                        |
+| `time`        | conseillé   | Secondes : 5, 10, 15, 20, 30, 40, 45, 50, 60, 90 ou 120. Une autre valeur est ramenée à la plus proche. |
+| `points`      | conseillé   | `1` standard, `2` double, `0` sans points                                                               |
+| `explanation` | conseillé   | Explication affichée après la réponse, 300 caractères au plus                                           |
+| `image`       | non         | URL `https://…` d'une illustration                                                                      |
 
 ## Champs propres à chaque type
 
@@ -71,6 +73,10 @@ L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, descrip
 
 ## Lien de partage
 
-Le script calcule le lien `https://gharel.github.io/quiz/#/partage?q=<données>`, où `<données>` est le JSON `{title, description, category, questions}` compressé en deflate brut, puis encodé en base64url sans remplissage. C'est la même méthode que le bouton « Partager » de l'application. Ce lien ouvre le quiz directement, prêt à jouer ou à enregistrer dans la bibliothèque. Les images intégrées en `data:` en sont retirées.
+Le script calcule le lien `https://gharel.github.io/quiz/#/partage?q=<données>`, où `<données>` est le JSON `{title, description, category, level, questions}` compressé en deflate brut, puis encodé en base64url sans remplissage. C'est la même méthode que le bouton « Partager » de l'application. Ce lien ouvre le quiz directement, prêt à jouer ou à enregistrer dans la bibliothèque. Les images intégrées en `data:` en sont retirées.
 
 Sans exécution de code, on importe le fichier `.skazy-quiz.json` dans l'application : Bibliothèque > Importer.
+
+## Bibliothèque du projet
+
+Ce JSON sert aussi à ajouter le quiz à la bibliothèque intégrée du projet Quiz (fichier `src/data/quizzes/<id>.ts` du dépôt). Les règles et le format de ce fichier sont dans [projet-quiz.md](projet-quiz.md).

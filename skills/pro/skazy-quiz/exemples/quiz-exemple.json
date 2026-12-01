@@ -5,6 +5,7 @@
     "title": "Excel : les bases",
     "description": "Vérifiez vos acquis de la formation Excel initiation : classeur, formules, mise en forme et graphiques.",
     "category": "bureautique",
+    "level": 1,
     "questions": [
       {
         "type": "single",

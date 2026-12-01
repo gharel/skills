@@ -18,11 +18,11 @@ Trois catégories, une par dossier :
 
 Les trois skills Pro forment une chaîne. Chaque skill accepte le JSON produit par le précédent.
 
-| Étape | Skill                     | Produit                                                                   |
-| ----- | ------------------------- | ------------------------------------------------------------------------- |
-| 1     | `skazy-plan-formation`    | `plan.json`, puis HTML A4 et DOCX                                         |
-| 2     | `skazy-support-formation` | `support.json`, puis HTML 1920 × 1080 et PPTX                             |
-| 3     | `skazy-quiz`              | JSON Skazy Quiz, puis lien, Kahoot `.xlsx`, Google Forms `.gs` et corrigé |
+| Étape | Skill                     | Produit                                                                                                                            |
+| ----- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `skazy-plan-formation`    | `plan.json`, puis HTML A4 et DOCX                                                                                                  |
+| 2     | `skazy-support-formation` | `support.json`, puis HTML 1920 × 1080 et PPTX                                                                                      |
+| 3     | `skazy-quiz`              | JSON Skazy Quiz, puis lien, Kahoot `.xlsx`, Google Forms `.gs`, corrigé et, sur demande, fichier de la bibliothèque du projet Quiz |
 
 ## Arborescence
 

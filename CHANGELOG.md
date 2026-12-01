@@ -4,6 +4,14 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-01
 
+### skazy-quiz 1.3.0
+
+- Le skill demande s'il faut ajouter le quiz à la bibliothèque du projet Quiz (dépôt `gharel/quiz`) et, si oui, son niveau. Sans réponse claire, rien n'est ajouté.
+- Nouvelle sortie `projet` : `rendre_quiz.py --projet <dépôt quiz>` écrit `src/data/quizzes/<id>.ts` avec les constructeurs du projet (`qcm`, `vf`, `saisie`, `curseur`, `ordre`), en CRLF, et l'inscrit dans `index.ts`, sans jamais écraser un fichier. `--formats projet` écrit seulement le fichier.
+- Règles du projet (`references/projet-quiz.md`, reprises de son `AGENTS.md` et de ses tests) : niveau obligatoire, titre sans durée ni niveau, description d'au moins 40 caractères, 10 questions qui mélangent les six types, durées du projet, QCM dont la bonne réponse ne se repère pas à sa longueur, aucun distracteur humoristique, vrai ou faux sans point d'interrogation, curseur sur un pas, aucune question déjà posée dans la bibliothèque. Apostrophes droites et tirets cadratins corrigés dans le fichier du projet.
+- Format Skazy Quiz : champ `level` (1 Initiation, 2 Intermédiaire, 3 Avancé, ou ces libellés), repris dans le JSON, le lien de partage et le corrigé. Les durées 40 s et 50 s de l'éditeur ne sont plus ramenées à 45 s.
+- Règles de rédaction et sorties Quiz Skazy, Kahoot, Google Forms et corrigé inchangées.
+
 ### skazy-support-formation 1.6.2
 
 - Tour de table par défaut : la dernière question devient « Une info : film ou dessert préféré, dernier livre lu, loisir ». `references/pedagogie.md` demande de garder cette question personnelle et légère dans un tour de table sur mesure.

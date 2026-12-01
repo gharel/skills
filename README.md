@@ -4,11 +4,11 @@ Skills IA génériques de Guillaume Harel, au format ouvert [Agent Skills](https
 
 **Catalogue, téléchargements et installation : https://gharel.github.io/skills/**
 
-| Catégorie                 | Skills                                                                                                                                                                                        |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pro · Skazy Formation** | `skazy-plan-formation` : plan de formation A4 (HTML, PDF, DOCX) · `skazy-support-formation` : support de formation (HTML, PDF, PPTX) · `skazy-quiz` : quiz (Kahoot, Google Forms, Quiz Skazy) |
-| **UNC**                   | `notation-etudiants` : correction de TP rendus par mail (GitHub, déploiement), un onglet par étudiant (Google Sheets, XLSX) et estimation indicative de l'usage de l'IA                       |
-| **Perso**                 | bientôt                                                                                                                                                                                       |
+| Catégorie                 | Skills                                                                                                                                                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pro · Skazy Formation** | `skazy-plan-formation` : plan de formation A4 (HTML, PDF, DOCX) · `skazy-support-formation` : support de formation (HTML, PDF, PPTX) · `skazy-quiz` : quiz (Kahoot, Google Forms, Quiz Skazy, bibliothèque du projet Quiz) |
+| **UNC**                   | `notation-etudiants` : correction de TP rendus par mail (GitHub, déploiement), un onglet par étudiant (Google Sheets, XLSX) et estimation indicative de l'usage de l'IA                                                    |
+| **Perso**                 | bientôt                                                                                                                                                                                                                    |
 
 ## Installer
 

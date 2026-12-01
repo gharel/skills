@@ -96,33 +96,63 @@
     {
       "type": "capture",
       "titre": "L'interface d'Excel",
+      "image": {
+        "maquette": {
+          "titre": "ventes-boutique.xlsx - Excel",
+          "couleur": "#217346",
+          "blocs": [
+            {
+              "onglets": ["Fichier", "*Accueil", "Insertion", "Formules", "Données"],
+              "repere": 1
+            },
+            {
+              "champs": [
+                {
+                  "label": "Zone Nom",
+                  "valeur": "B3",
+                  "repere": 2
+                },
+                {
+                  "label": "Barre de formule",
+                  "valeur": "=SOMME(B2:B12)",
+                  "repere": 3
+                }
+              ]
+            },
+            {
+              "tableau": [
+                ["", "A", "B", "C"],
+                ["1", "Mois", "Ventes", "Objectif"],
+                ["2", "Janvier", "32", "40"],
+                ["3", "Février", "45", "40"]
+              ]
+            },
+            {
+              "onglets": ["*Janvier", "Février", "Mars"],
+              "repere": 4
+            }
+          ]
+        }
+      },
       "reperes": [
         {
           "titre": "Ruban",
-          "texte": "Les commandes, rangées par onglets",
-          "x": 50,
-          "y": 8
+          "texte": "Les commandes, rangées par onglets"
         },
         {
           "titre": "Zone Nom",
-          "texte": "L'adresse de la cellule active",
-          "x": 8,
-          "y": 22
+          "texte": "L'adresse de la cellule active"
         },
         {
           "titre": "Barre de formule",
-          "texte": "Le contenu réel de la cellule",
-          "x": 50,
-          "y": 22
+          "texte": "Le contenu réel de la cellule"
         },
         {
           "titre": "Onglets de feuilles",
-          "texte": "Pour passer d'une feuille à l'autre",
-          "x": 15,
-          "y": 94
+          "texte": "Pour passer d'une feuille à l'autre"
         }
       ],
-      "notes": "Remplacez l'emplacement par une capture de la version utilisée par les participants."
+      "notes": "Capture simulée : remplacez-la par une capture de la version utilisée par les participants. Les repères se placent sur les blocs « repere » de la maquette."
     },
     {
       "type": "raccourcis",
@@ -175,7 +205,7 @@
       "type": "a-retenir",
       "messages": [
         "Un classeur contient des **feuilles**, une feuille contient des **cellules**",
-        "La **barre de formule** montre le contenu réel d'une cellule",
+        "Un doute sur une valeur ? Regardez la **barre de formule**",
         "Enregistrez souvent : **Ctrl + S**"
       ],
       "notes": "Faites reformuler ces trois messages par un participant."
@@ -303,7 +333,7 @@
       "etapes": [
         {
           "titre": "Préparer",
-          "texte": "Ouvrez le fichier et repérez les dépenses par poste."
+          "texte": "Ouvrez le budget de l'an dernier et listez les postes de dépense."
         },
         {
           "titre": "Réaliser",

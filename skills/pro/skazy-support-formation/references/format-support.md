@@ -20,6 +20,84 @@ Une image (`photo`, `image`, `qrCode`, `photoFormateur`, `photoCouverture`, imag
 - un identifiant de la banque Unsplash validée (`photo-1616587226960-4a03badbe8bf`) ;
 - un chemin de fichier local, absolu ou relatif au dossier du JSON (`captures/interface.png`). L'image est intégrée au HTML et au PPTX, qui restent autonomes. Un fichier introuvable est signalé par un avertissement.
 
+Une capture d'écran (`image` de `contenu`, `capture` et `image`, images de `avant`, `apres` et des étapes du `pas-a-pas`) peut aussi être **simulée** : `"image": {"maquette": {…}}` (voir « Captures simulées »).
+
+## Captures simulées (`maquette`)
+
+Sans vraie capture, décris l'écran en quelques blocs. Le script le dessine en PNG (Pillow), aux proportions de l'emplacement de la mise en page, avec la mention « Capture simulée ». Le formateur peut le remplacer à tout moment par une vraie capture.
+
+```json
+"image": {
+  "maquette": {
+    "titre": "Paramètres",
+    "laterale": ["Général", "Compte", "*Connecteurs"],
+    "blocs": [
+      { "titre": "Connecteurs", "texte": "Donnez à l'assistant l'accès à vos outils." },
+      {
+        "liste": [
+          { "titre": "Microsoft 365", "texte": "Outlook, OneDrive, Teams", "bouton": "*Connecter", "repere": 1 },
+          { "titre": "Google Agenda", "etat": "Connecté" }
+        ],
+        "choisi": 0
+      }
+    ]
+  }
+}
+```
+
+### Réglages de la maquette
+
+| Champ      | Contenu                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `blocs`    | Contenu de la zone principale, de haut en bas (voir le tableau des blocs). Un bloc `saisie` placé en dernier se cale en bas, comme la zone de saisie d'un assistant |
+| `titre`    | Texte de la barre de titre de la fenêtre                                                                                                                            |
+| `fenetre`  | `application` (barre de titre, par défaut), `navigateur` (barre d'adresse, avec `adresse`) ou `aucune` (gros plan, par défaut dans les vignettes du `pas-a-pas`)    |
+| `adresse`  | Adresse affichée par la fenêtre `navigateur`                                                                                                                        |
+| `laterale` | Menu de gauche : libellés, `*` devant l'élément actif, `+` en tête d'un bouton d'action (« + Nouveau »), ou objets `{titre, actif, repere}`                         |
+| `panneau`  | Panneau de droite : `{titre, blocs, largeur, repere}` (`largeur` : part de la zone, 0,42 par défaut), pour un aperçu ou un détail                                   |
+| `theme`    | `clair` (par défaut) ou `sombre`                                                                                                                                    |
+| `couleur`  | Couleur d'accent de l'interface simulée (boutons principaux, sélection), par exemple `#217346` pour un tableur. Par défaut : l'encre de la catégorie                |
+| `mention`  | Texte de la mention, « Capture simulée » par défaut. À garder : la capture ne doit pas passer pour une vraie                                                        |
+
+`formation.maquette` donne des réglages communs à toutes les maquettes du support (`titre`, `couleur`, `theme`, `laterale`…). Chaque maquette les complète ou les remplace.
+
+### Blocs
+
+Chaque bloc est un objet dont une clé donne le type.
+
+| Bloc       | Rendu                                             | Champs                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `titre`    | Titre de page                                     | `titre`, `texte` (sous-titre)                                                                                                                                                                                               |
+| `texte`    | Paragraphe                                        | `texte` (gras `**…**`, `\n` pour un retour à la ligne)                                                                                                                                                                      |
+| `question` | Message de l'utilisateur, en bulle à droite       | `question`                                                                                                                                                                                                                  |
+| `reponse`  | Réponse d'un assistant                            | `reponse`, `points` (liste à puces)                                                                                                                                                                                         |
+| `outil`    | Action d'un agent : outil appelé, fichier lu…     | `outil`, `detail`, `etat` (`encours` ; terminé par défaut)                                                                                                                                                                  |
+| `liste`    | Lignes avec logo, titre, description et commande  | `liste` : `{titre, texte, icone, bouton, etat, bascule, repere}` (`bouton` : `*` pour un bouton principal ; `etat` : texte coché ; `bascule` : interrupteur `true` ou `false`), `choisi` (indice de la ligne mise en avant) |
+| `choix`    | Menu déroulant ouvert, choix coché                | `choix` : `{titre, texte, repere}`, `choisi`                                                                                                                                                                                |
+| `champs`   | Formulaire                                        | `champs` : `{label, valeur, liste, repere}` (`liste` : flèche de menu déroulant)                                                                                                                                            |
+| `boutons`  | Boutons alignés à droite                          | `boutons` : libellés, `*` devant le bouton principal                                                                                                                                                                        |
+| `cartes`   | Grille de cartes : catalogue, modèles, extensions | `cartes` : `{titre, texte, icone, etiquette, cible, repere}`, `colonnes`                                                                                                                                                    |
+| `code`     | Code, formule ou terminal, sur fond sombre        | `code` (`\n` entre les lignes ; une ligne trop longue est coupée)                                                                                                                                                           |
+| `saisie`   | Zone de saisie d'un assistant                     | `saisie` (texte d'invite), `puces` (boutons sous le texte), `modele` (sélecteur à droite)                                                                                                                                   |
+| `onglets`  | Barre d'onglets                                   | `onglets` : libellés, `*` devant l'onglet actif                                                                                                                                                                             |
+| `tableau`  | Tableau, première ligne en en-tête                | `tableau` : liste de lignes, chacune une liste de cellules                                                                                                                                                                  |
+
+Dans tous les blocs :
+
+- `cible: true` entoure le bloc de la couleur d'accent : l'endroit où cliquer.
+- `repere: n` place le repère n d'une slide `capture` sur le bloc (ou la ligne, la carte, le champ, l'élément du menu), quand ce repère n'a ni `x` ni `y`.
+
+`icone` est le nom d'une icône Lucide de la charte (`sparkles`, `globe`, `database`, `file-spreadsheet`, `link`, `zap`…). Sans icône, le logo simulé est l'initiale du titre sur une couleur de la charte.
+
+### Bien décrire un écran
+
+- **Fidèle** : les menus, libellés et boutons de l'interface réelle, dans le bon ordre. Rien d'inventé.
+- **Un écran, une étape** : 2 à 5 blocs. Le script réduit le zoom si la maquette déborde, et prévient si le bas reste coupé.
+- **Pas-à-pas** : un gros plan par étape, 1 ou 2 blocs, sans `laterale`. Le script agrandit les vignettes peu chargées.
+- **Montrer l'état utile** : l'élément choisi (`choisi`, `*`), le bouton à cliquer (`cible`), le résultat obtenu.
+- **Données d'exemple** : réalistes et fictives, sans donnée personnelle réelle.
+- **Caractères** : évite les symboles rares (✓, flèches) dans les libellés et le `code` ; les coches et flèches de menu sont dessinées par le script.
+
 ## Bloc `formation`
 
 | Champ                | Obligatoire | Contenu                                                                                                                                    |
@@ -151,4 +229,10 @@ Le script prévient au-delà de ces longueurs, qui permettent de tenir dans la s
 - textes trop longs ;
 - support qui ne commence pas par une couverture ;
 - moins d'exercices que de chapitres ;
-- trop de slides sans notes formateur.
+- trop de slides sans notes formateur ;
+- maquette : bloc sans type reconnu, option ignorée, contenu trop chargé (bas coupé) ;
+- redite mot pour mot : trois mots pleins consécutifs repris d'une slide à l'autre (hors couverture, programme, chapitres et clôture) ;
+- quiz dont la question ou la bonne réponse reprend un passage des trois slides qui le précèdent ;
+- phrase de notes formateur recopiée sur plusieurs slides.
+
+Le script indique aussi le nombre de captures simulées du support.

@@ -434,3 +434,95 @@ def test_pptx_allege():
     stickers = [im for im in images if im.width >= 300 and abs(im.width - im.height) <= 4]
     assert stickers and all(im.mode == "RGBA" for im in stickers)
     assert len(presentation(s).slides) == len(s["_slides"])
+
+
+# ---------------------------------------------------------------- captures simulées
+
+
+def test_maquette_aux_proportions_de_l_emplacement():
+    import maquette as mq
+    from PIL import Image
+
+    png, reperes, avertissements = mq.dessiner_maquette(
+        {"titre": "Outil", "laterale": ["*Réglages", "Aide"], "blocs": [{"titre": "Réglages"}, {"liste": [{"titre": "Option", "bascule": True, "repere": 1}]}]},
+        mq.TAILLES["contenu"],
+    )
+    image = Image.open(io.BytesIO(png))
+    assert image.size == (704 * mq.SURECHANTILLON, 584 * mq.SURECHANTILLON) and image.mode == "RGBA"
+    assert avertissements == []
+    assert 0 < reperes[1][0] < 100 and 0 < reperes[1][1] < 100
+    # Coins arrondis : le coin de la fenêtre est transparent.
+    assert image.getpixel((0, 0))[3] == 0
+
+
+def test_maquette_signale_blocs_inconnus_et_debordement():
+    import maquette as mq
+
+    _, _, avertissements = mq.dessiner_maquette({"blocs": [{"diagramme": "x"}, {"texte": "a", "couleur": "#000000"}]}, mq.TAILLES["pas-a-pas"])
+    assert any("bloc sans type" in a for a in avertissements)
+    assert any("option « couleur »" in a for a in avertissements)
+    _, _, avertissements = mq.dessiner_maquette({"blocs": [{"texte": "ligne " * 600}]}, mq.TAILLES["pas-a-pas"])
+    assert any("trop chargée" in a for a in avertissements)
+
+
+def test_support_integre_les_captures_simulees():
+    donnees = json.loads(EXEMPLE.read_text(encoding="utf-8"))
+    contenu = next(x for x in donnees["slides"] if x["type"] == "contenu")
+    contenu["image"] = {"maquette": {"blocs": [{"question": "Bonjour"}, {"reponse": "Bonjour, **que puis-je faire** ?"}]}}
+    pas = next(x for x in donnees["slides"] if x["type"] == "pas-a-pas")
+    pas["etapes"][0]["image"] = {"maquette": {"blocs": [{"boutons": ["Annuler", "*Valider"], "cible": True}]}}
+    avant_apres = next(x for x in donnees["slides"] if x["type"] == "avant-apres")
+    avant_apres["apres"]["image"] = {"maquette": {"blocs": [{"tableau": [["Mois", "Total"], ["Janvier", "32"]]}]}}
+    s, r = m.normaliser_support(donnees)
+    assert r.ok and not [a for a in r.avertissements if "maquette" in a]
+    # Les trois maquettes ajoutées, plus celle de la slide capture de l'exemple.
+    assert s["_maquettes"] == 4
+    par_type = {x["type"]: x for x in s["_slides"]}
+    assert par_type["contenu"]["image"].startswith("data:image/png;base64,")
+    assert par_type["pas-a-pas"]["etapes"][0]["image"].startswith("data:image/png;base64,")
+    assert par_type["avant-apres"]["apres"]["image"].startswith("data:image/png;base64,")
+    # Repères de la capture placés sur les blocs « repere » de la maquette.
+    reperes = par_type["capture"]["reperes"]
+    assert all(0 <= rep["x"] <= 100 and 0 <= rep["y"] <= 100 for rep in reperes)
+    assert [rep["y"] for rep in reperes] == sorted(rep["y"] for rep in reperes)
+    # Le PPTX pose la capture simulée comme une image.
+    diapos = presentation(s).slides
+    k = s["_slides"].index(par_type["contenu"])
+    assert any(sh.shape_type == 13 for sh in diapos[k].shapes)
+
+
+def test_image_objet_sans_maquette_avertit():
+    donnees = json.loads(EXEMPLE.read_text(encoding="utf-8"))
+    contenu = next(x for x in donnees["slides"] if x["type"] == "contenu")
+    contenu["image"] = {"fichier": "capture.png"}
+    s, r = m.normaliser_support(donnees)
+    assert r.ok and any("attend « maquette »" in a for a in r.avertissements)
+    assert next(x for x in s["_slides"] if x["type"] == "contenu")["image"] == ""
+
+
+# ---------------------------------------------------------------- redites
+
+
+def test_redites_signalees():
+    slides = [
+        {"type": "contenu", "_n": 1, "titre": "Les compétences", "texte": "La description décide du déclenchement de la compétence."},
+        {"type": "bon-a-savoir", "_n": 2, "encadres": [{"titre": "Rappel", "texte": "Soignez-la : elle décide du déclenchement de la compétence."}]},
+        {"type": "quiz", "_n": 3, "question": "Qu'est-ce qui décide du déclenchement d'une compétence ?", "propositions": ["Le nom", "La description"], "bonne": 1},
+        {"type": "texte", "_n": 4, "titre": "A", "paragraphes": ["x"], "notes": "Passez dans les rangs pour aider les participants."},
+        {"type": "texte", "_n": 5, "titre": "B", "paragraphes": ["y"], "notes": "Passez dans les rangs pour aider les participants."},
+    ]
+    messages = m.repetitions(slides)
+    assert any(x.startswith("redite mot pour mot") and "slides 1, 2" in x for x in messages)
+    assert any(x.startswith("slide 3 (quiz) : reprend") for x in messages)
+    assert any(x.startswith("notes : même phrase sur les slides 4, 5") for x in messages)
+
+
+def test_redites_hors_structure_et_exemple_sans_redite():
+    # Programme et chapitres reprennent le plan par construction : ce ne sont pas des redites.
+    slides = [
+        {"type": "programme", "_n": 1, "parties": [{"titre": "Calculer avec des formules simples"}]},
+        {"type": "chapitre", "_n": 2, "titre": "Calculer avec des formules simples"},
+    ]
+    assert m.repetitions(slides) == []
+    _, r = support()
+    assert not [a for a in r.avertissements if a.startswith(("redite", "notes : même")) or "(quiz) : reprend" in a]

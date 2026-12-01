@@ -2,6 +2,17 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-01
+
+### skazy-support-formation 1.6.0
+
+- Captures simulées : une image de `contenu`, `capture`, `image`, `avant-apres` ou d'une étape du `pas-a-pas` peut être décrite par `{"maquette": {…}}` (fenêtre, menu latéral, panneau, et 14 blocs : titre, liste, menu déroulant, formulaire, conversation, action d'agent, cartes, tableau, code…). `scripts/maquette.py` la dessine avec Pillow aux proportions de l'emplacement, avec la mention « Capture simulée », et ajuste le zoom au contenu.
+- Sur une slide `capture`, les repères sans `x` ni `y` se placent sur les blocs marqués `repere`.
+- `formation.maquette` donne les réglages communs (titre, couleur d'accent, thème, menu latéral).
+- Le skill décrit chaque écran connu en capture simulée au lieu de laisser un emplacement vide ; `rendre_support.py` indique le nombre de captures simulées. L'exemple simule l'interface d'Excel.
+- Moins de redites. `references/pedagogie.md` pose la règle « une idée, un lieu, un rappel » : un rappel reformule, un quiz pose une situation nouvelle sur une notion différente, un exercice renvoie à la méthode, la note de la couverture regroupe les points à vérifier avant la session, les transitions varient.
+- Le contrôle du JSON signale les redites : passage de trois mots pleins repris d'une slide à l'autre, quiz qui reprend une des trois slides qui le précèdent, phrase de notes recopiée.
+
 ## 2026-11-24
 
 ### skazy-support-formation 1.5.1

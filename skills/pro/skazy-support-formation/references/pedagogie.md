@@ -33,6 +33,16 @@ Repère de volume : 25 à 45 slides par journée, soit 8 à 12 minutes par slide
 - Les points de liste tiennent sur une ligne : mot-clé en gras, deux-points, explication courte.
 - Chaque slide a un élément visuel : capture, chiffre, icône, tableau, frise. Une slide « titre et puces » répétée s'oublie aussitôt.
 
+## Une idée, un lieu, un rappel
+
+Un support qui redit la même chose sur plusieurs slides lasse l'audience et prend la place d'idées nouvelles. Avant le rendu, relis le JSON entier pour dédoublonner :
+
+- **Une slide de référence par idée.** Ailleurs, un seul rappel : l'« À retenir » ou le quiz, pas les deux. Un encadré `bon-a-savoir` n'est pas un rappel : il apporte une règle que les autres slides ne disent pas.
+- **Un rappel reformule.** Il ne recopie ni le titre ni la phrase de la slide de référence : il dit la conséquence ou le geste à faire. Plutôt que « La description décide du déclenchement » (déjà dit), écris « Une compétence qui ne se déclenche pas ? Revoyez sa description ».
+- **Une notion n'est pas redéfinie** d'une slide à l'autre : une `notion-cle` ne reprend pas les termes que le `comparatif` suivant oppose, une slide ne redit pas dans un point ce que dit déjà son texte.
+- **Les exemples filent d'un chapitre à l'autre** au lieu de repartir de zéro : l'atelier d'un chapitre peut reprendre et prolonger celui d'un chapitre précédent, en le disant.
+- Le script signale les passages repris mot pour mot (« redite mot pour mot »), le quiz qui reprend une slide qui le précède et la phrase de notes recopiée. Il ne voit pas les paraphrases : c'est à ta relecture de les trouver.
+
 ## Choisir la mise en page
 
 | Le contenu est…                                      | Mise en page                                                  |
@@ -64,10 +74,13 @@ Alterne les mises en page : deux slides consécutives n'utilisent jamais la mêm
   - le livrable attendu ;
   - un bonus pour les plus rapides.
 - `exercice-etapes` convient aux ateliers longs, découpés en préparer, réaliser, vérifier.
+- Un exercice qui applique une méthode vue juste avant y renvoie (« appliquez les 4 étapes du pas-à-pas ») au lieu de la recopier. Il ajoute ce qui lui est propre : le cas, le critère de réussite, le partage du résultat.
 
 ## Quiz dans le support
 
 - Questions rapides de fin de chapitre : 2 à 4 propositions courtes, une seule bonne réponse, des distracteurs plausibles.
+- **Une situation nouvelle, pas un rappel immédiat.** Le quiz pose un cas concret que la slide n'a pas décrit, et fait appliquer la notion. Plutôt que « Que demander avant de coder ? » juste après la slide « Le plan d'abord », demande « Votre simulateur affiche un total faux : que dire à Claude ? ». Ne reprends ni la phrase ni l'exemple des slides qui précèdent.
+- **Une notion par quiz.** Deux quiz du support ne portent pas sur la même notion ; privilégie les notions qui n'ont pas encore de rappel.
 - La bonne réponse ne doit pas toujours être à la même place.
 - L'`explication` s'affiche dans les notes de la slide réponse.
 - Le quiz final complet se fait avec le skill `skazy-quiz` (Kahoot, Google Forms ou Quiz Skazy) : la slide `evaluation` y renvoie.
@@ -83,6 +96,9 @@ Renseigne `notes` sur chaque slide de contenu, d'exercice et de quiz. Les notes 
 
 Dans le PPTX, chaque point, carte, étape ou ligne de tableau apparaît à son tour, au clic. L'ordre des éléments du JSON est donc l'ordre de la présentation. Les notes peuvent suivre ce rythme : « Clic : … » pour ce qu'il faut dire à chaque apparition.
 
+- **Préparer la session** : la note de la couverture liste, avec leurs numéros de slide, les points à vérifier avant la formation (offre, versions, fonctions qui évoluent, dates). Les autres notes ne répètent pas « à vérifier avant la session ».
+- **Des transitions variées** : pas la même formule d'une slide à l'autre (« Faites le lien avec… », « Transition : », « Enchaînez sur… »). Une transition annonce ce qui vient, en une phrase propre à la slide.
+
 ## Liens et ressources
 
 - Dès qu'un sujet appelle un outil (site d'entraînement, documentation, gabarit), mets le lien dans la slide ou dans les notes.
@@ -92,11 +108,22 @@ Dans le PPTX, chaque point, carte, étape ou ligne de tableau apparaît à son t
 
 ## Captures d'écran
 
-Le rendu met un emplacement « Capture d'écran… » quand `image` est vide. Liste ces emplacements dans ta réponse pour que le formateur les remplisse. Ne mets jamais une image inventée ou sans rapport.
+Une capture montre l'écran au moment où l'on en parle : c'est ce que les participants doivent reconnaître sur leur poste.
+
+- **Capture fournie** : chemin du fichier dans `image`.
+- **Pas de capture** : décris l'écran en capture simulée (`"image": {"maquette": {…}}`, voir `format-support.md`). Le script la dessine avec la mention « Capture simulée ».
+  - Reproduis l'interface réelle : mêmes menus, mêmes libellés, même enchaînement. Pas de fonction ni de bouton inventés.
+  - Un écran par maquette, 2 à 5 blocs. Montre l'état utile : l'élément choisi (`choisi`, `*`), la zone sur laquelle cliquer (`cible`).
+  - Dans un `pas-a-pas`, chaque étape est un gros plan : 1 ou 2 blocs, sans menu latéral.
+  - Sur une slide `capture`, place les repères avec `repere` sur les blocs : le script calcule leur position.
+  - Des données d'exemple réalistes et sans donnée personnelle réelle : noms fictifs, montants plausibles.
+- Liste les captures simulées dans ta réponse : le formateur peut les remplacer par de vraies.
+- Ne mets jamais une photo ou une image sans rapport à la place d'une capture.
 
 ## À éviter
 
 - Garder des slides denses pour ne pas perdre de contenu : on perd l'audience.
+- Redire une idée sur plusieurs slides, ou recopier une slide dans le quiz ou l'« À retenir » qui suit.
 - Utiliser un ton anxiogène ou trop technique pour le niveau visé.
 - Enchaîner la théorie sans mise en pratique : elle est oubliée en quelques jours.
 - Oublier les notes formateur : le support n'est alors animable que par son auteur.

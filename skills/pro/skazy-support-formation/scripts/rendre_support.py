@@ -21,11 +21,17 @@ import charte as ch  # noqa: E402
 from support_modele import normaliser_support  # noqa: E402
 
 
+def signaler_maquettes(s: dict) -> None:
+    if s.get("_maquettes"):
+        print("{} capture(s) simulée(s) : à remplacer par de vraies captures si besoin.".format(s["_maquettes"]), file=sys.stderr)
+
+
 def rendre(chemin_json: str, sortie: str | None = None, formats=("html", "pptx")) -> list[Path]:
     s, rapport = normaliser_support(ch.lire_json(chemin_json), Path(chemin_json).resolve().parent)
     rapport.afficher()
     if not rapport.ok:
         raise SystemExit(1)
+    signaler_maquettes(s)
     dossier = Path(sortie) if sortie else Path(chemin_json).resolve().parent
     dossier.mkdir(parents=True, exist_ok=True)
     base = "support-" + ch.slug(s["formation"]["intitule"])
@@ -56,6 +62,7 @@ def main() -> None:
         s, rapport = normaliser_support(ch.lire_json(args.json), Path(args.json).resolve().parent)
         rapport.afficher()
         if rapport.ok:
+            signaler_maquettes(s)
             print("Support valide : {} slides.".format(len(s["_slides"])))
         raise SystemExit(0 if rapport.ok else 1)
     for f in rendre(args.json, args.sortie, [x.strip() for x in args.formats.split(",") if x.strip()]):

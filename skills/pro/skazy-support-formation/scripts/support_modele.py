@@ -5,7 +5,9 @@ Le format et les 30 mises en page sont décrits dans references/format-support.m
 
 from __future__ import annotations
 
+import base64
 import copy
+import re
 
 import charte as ch
 
@@ -192,7 +194,26 @@ def normaliser_support(brut: dict, dossier=None) -> tuple[dict, ch.Rapport]:
     f["stickers"] = f.get("stickers", True) is not False
     f["animations"] = f.get("animations", True) is not False
     f["_couverture"] = image(f.get("photoCouverture") or cat["photos"][0], "formation")
+    if f.get("maquette") is not None and not isinstance(f["maquette"], dict):
+        r.avertir("formation.maquette doit être un objet (réglages communs des captures simulées) : ignoré.")
+        f["maquette"] = None
     s["formation"] = f
+    s["_maquettes"] = 0
+
+    def maquette(valeur: dict, ou: str, t: str) -> tuple[str, dict]:
+        """Capture simulée {"maquette": {…}} → PNG intégré (data URI) et positions des repères numérotés."""
+        if not isinstance(valeur.get("maquette"), dict):
+            r.avertir("{} : une image donnée par un objet attend « maquette » (capture simulée) ; ignorée.".format(ou))
+            return "", {}
+        ch.exiger("PIL")
+        import maquette as mq
+
+        png, reperes, avertissements = mq.dessiner_maquette(valeur["maquette"], mq.TAILLES.get(t, mq.TAILLE_DEFAUT),
+                                                            cat["encre"], f.get("maquette"))
+        for a in avertissements:
+            r.avertir("{} : maquette : {}".format(ou, a))
+        s["_maquettes"] += 1
+        return "data:image/png;base64," + base64.b64encode(png).decode(), reperes
 
     slides = []
     num_chapitre = num_exercice = num_photo = 0
@@ -257,13 +278,26 @@ def normaliser_support(brut: dict, dossier=None) -> tuple[dict, ch.Rapport]:
         for champ in ("photo", "image", "qrCode"):
             if isinstance(slide.get(champ), str):
                 slide[champ] = image(slide[champ], ou)
+            elif isinstance(slide.get(champ), dict):
+                slide[champ], positions = maquette(slide[champ], ou, t)
+                # Capture annotée : les repères sans x ni y se placent sur les blocs « repere » de la maquette.
+                if t == "capture" and isinstance(slide.get("reperes"), list):
+                    slide["reperes"] = [dict(rep, x=positions[k][0], y=positions[k][1])
+                                        if isinstance(rep, dict) and k in positions and ("x" not in rep or "y" not in rep) else rep
+                                        for k, rep in enumerate(slide["reperes"], 1)]
         # Images imbriquées : avant et après, étapes du pas-à-pas.
+        def image_imbriquee(e):
+            if isinstance(e, dict) and isinstance(e.get("image"), str):
+                return dict(e, image=image(e["image"], ou))
+            if isinstance(e, dict) and isinstance(e.get("image"), dict):
+                return dict(e, image=maquette(e["image"], ou, t)[0])
+            return e
+
         for champ in ("avant", "apres"):
-            if isinstance(slide.get(champ), dict) and isinstance(slide[champ].get("image"), str):
-                slide[champ] = dict(slide[champ], image=image(slide[champ]["image"], ou))
+            if champ in slide:
+                slide[champ] = image_imbriquee(slide[champ])
         if isinstance(slide.get("etapes"), list):
-            slide["etapes"] = [dict(e, image=image(e["image"], ou)) if isinstance(e, dict) and isinstance(e.get("image"), str) else e
-                               for e in slide["etapes"]]
+            slide["etapes"] = [image_imbriquee(e) for e in slide["etapes"]]
         slides.append(slide)
 
     # Numérotation des quiz : « Question 2 sur 5 » dans chaque suite de slides quiz.
@@ -298,7 +332,123 @@ def normaliser_support(brut: dict, dossier=None) -> tuple[dict, ch.Rapport]:
     if sans_notes:
         r.avertir("{} slide(s) sans notes formateur ({}) : ajoutez « notes » à chaque slide de contenu.".format(
             len(sans_notes), ", ".join(map(str, sans_notes[:12])) + (" …" if len(sans_notes) > 12 else "")))
+    for message in repetitions(slides):
+        r.avertir(message)
     return s, r
+
+
+# ---------------------------------------------------------------- répétitions
+
+# Mots vides (sans accents, comme ch.normaliser) : seuls les mots pleins comptent pour repérer une redite.
+MOTS_VIDES = set(
+    "a ai au aux avec c ca car ce cela ces cet cette chaque comme d dans de des deux donc dont du elle elles en est "
+    "et etre fait faire faut il ils j je l la le les leur leurs lui m ma mais me meme mes moi mon n ne nos notre nous "
+    "on ou par pas peut plus pour puis qu quand que qui s sa sans se ses si son sont sur t ta te tes toi ton tout "
+    "toute toutes tous tres tu un une vos votre vous y".split()
+)
+# Mises en page qui reprennent le plan par construction : elles ne comptent pas comme des redites.
+SANS_CONTROLE = {"couverture", "faisons-connaissance", "objectifs", "programme", "chapitre", "raccourcis", "questions",
+                 "evaluation", "ressources", "accompagnement-360", "autres-formations"}
+CHAMPS_IGNORES = {"type", "notes", "image", "photo", "qrCode", "lien", "x", "y", "bonne", "numero", "total", "_n",
+                  "maquette", "genre", "libelle", "explication"}
+TAILLE_REDITE = 3  # mots pleins consécutifs
+SEUIL_REDITE = 2  # slides
+PONCTUATION = " ,.;:!?«»()"
+
+
+def _morceaux(texte: str) -> tuple[list[str], list[tuple[tuple[str, ...], int, int]]]:
+    """Mots d'un texte et ses suites de TAILLE_REDITE mots pleins consécutifs (clé, premier mot, dernier mot)."""
+    mots = ch.sans_gras(str(texte or "")).split()
+    # « l'outil », « sous-agents » : chaque partie compte, mais le passage affiché garde le mot d'origine.
+    pleins = [(k, n) for k, m in enumerate(mots) for n in ch.normaliser(m).split()
+              if n not in MOTS_VIDES and len(n) > 1 and not n.isdigit()]
+    return mots, [(tuple(n for _, n in pleins[i:i + TAILLE_REDITE]), pleins[i][0], pleins[i + TAILLE_REDITE - 1][0])
+                  for i in range(len(pleins) - TAILLE_REDITE + 1)]
+
+
+def _textes(valeur, champ: str = "") -> list[str]:
+    if champ in CHAMPS_IGNORES:
+        return []
+    if isinstance(valeur, str):
+        return [valeur]
+    if isinstance(valeur, list):
+        return [t for v in valeur for t in _textes(v)]
+    if isinstance(valeur, dict):
+        return [t for k, v in valeur.items() for t in _textes(v, k)]
+    return []
+
+
+def _passages(textes: dict, plages: list[tuple[int, int, int]]) -> str:
+    """Passage le plus long formé par des plages de mots qui se chevauchent dans un même texte."""
+    fusions: list[list[int]] = []
+    for t, d, f in sorted(plages):
+        if fusions and fusions[-1][0] == t and d <= fusions[-1][2] + 1:
+            fusions[-1][2] = max(fusions[-1][2], f)
+        else:
+            fusions.append([t, d, f])
+    t, d, f = max(fusions, key=lambda x: x[2] - x[1])
+    return " ".join(textes[t][d:f + 1]).strip(PONCTUATION)
+
+
+def repetitions(slides: list[dict]) -> list[str]:
+    """Redites du support : même passage sur plusieurs slides, quiz qui reprend les slides qui le précèdent,
+    phrase de notes recopiée. Renvoie les avertissements, les plus répétés d'abord."""
+    messages: list[str] = []
+    # 1. Même suite de mots pleins sur SEUIL_REDITE slides ou plus (hors mises en page qui reprennent le plan).
+    textes: dict[int, list[str]] = {}
+    occurrences: dict[tuple, list[tuple[int, int, int, int]]] = {}
+    for slide in slides:
+        if slide["type"] in SANS_CONTROLE:
+            continue
+        for texte in _textes({k: v for k, v in slide.items() if k != "_n"}):
+            t = len(textes)
+            textes[t], suites = _morceaux(texte)
+            for cle, d, f in suites:
+                occurrences.setdefault(cle, []).append((slide["_n"], t, d, f))
+    groupes: dict[tuple, list[tuple[int, int, int]]] = {}
+    for cle, liste in occurrences.items():
+        numeros = tuple(sorted({n for n, _, _, _ in liste}))
+        if len(numeros) >= SEUIL_REDITE:
+            groupes.setdefault(numeros, []).extend((t, d, f) for n, t, d, f in liste if n == numeros[0])
+    redites = sorted(((numeros, _passages(textes, plages)) for numeros, plages in groupes.items()),
+                     key=lambda x: (-len(x[0]), -len(x[1])))
+    for numeros, passage in redites[:10]:
+        messages.append("redite mot pour mot : « {} » sur les slides {} ; gardez une slide de référence et reformulez "
+                        "le rappel.".format(passage, ", ".join(map(str, numeros))))
+    if len(redites) > 10:
+        reste = len(redites) - 10
+        messages.append("redite mot pour mot : {} autre{} passage{} repris d'une slide à l'autre.".format(
+            reste, "s" if reste > 1 else "", "s" if reste > 1 else ""))
+    # 2. Quiz qui reprend un passage des trois slides qui le précèdent.
+    for k, slide in enumerate(slides):
+        if slide["type"] != "quiz":
+            continue
+        props = slide.get("propositions") or []
+        bonne = props[slide["bonne"]] if isinstance(slide.get("bonne"), int) and slide["bonne"] < len(props) else ""
+        cles = {c for t in (slide.get("question"), bonne) for c, _, _ in _morceaux(t)[1]}
+        for avant in [x for x in slides[max(0, k - 3):k] if x["type"] != "quiz"]:
+            textes_avant = _textes({c: v for c, v in avant.items() if c != "_n"}) + [str(avant.get("notes") or "")]
+            communs = []
+            for texte in textes_avant:
+                mots, suites = _morceaux(texte)
+                communs += [" ".join(mots[d:f + 1]).strip(PONCTUATION) for c, d, f in suites if c in cles]
+            if communs:
+                messages.append("slide {} (quiz) : reprend « {} » de la slide {} ; posez plutôt une situation nouvelle."
+                                .format(slide["_n"], communs[0], avant["_n"]))
+                break
+    # 3. Phrase de notes formateur recopiée d'une slide à l'autre.
+    phrases: dict[str, list[int]] = {}
+    for slide in slides:
+        notes = slide.get("notes")
+        notes = " ".join(notes) if isinstance(notes, list) else str(notes or "")
+        for phrase in re.split(r"(?<=[.!?])\s+", notes):
+            cle = ch.normaliser(phrase)
+            if len(cle.split()) >= 5:
+                phrases.setdefault(cle, []).append(slide["_n"])
+    for cle, numeros in phrases.items():
+        if len(numeros) > 1:
+            messages.append("notes : même phrase sur les slides {} ; variez ou supprimez.".format(", ".join(map(str, numeros))))
+    return messages
 
 
 def touches(raccourci: dict, mac: bool = False) -> list[str]:

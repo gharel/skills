@@ -1404,19 +1404,33 @@ def exercice_etapes(sl: Slide, s):
     h_infos = 2 + 28 + (rang + 1) * 42 + rang * 20 if infos else 0
     bas_etapes = 936 - (h_infos + 44 if infos else 0)
     y = 88 + h_entete + 44
-    etapes = s["etapes"]
+    etapes = [et if isinstance(et, dict) else {"texte": et} for et in s["etapes"]]
     n = len(etapes)
     lc = (1680 - 28 * (n - 1)) / n
-    for k, et in enumerate(etapes):
-        d = et if isinstance(et, dict) else {"texte": et}
+
+    def contenu(k, d, t_num, t_texte):
+        return [
+            (str(k + 1), t_num, {"coul": c["encre"], "graisse": 800, "interligne": 0.9}),
+            (d.get("titre", ""), 34, {"graisse": 700, "interligne": 1.2}),
+            (d.get("texte", ""), t_texte, {"coul": C["texte3"], "interligne": 1.45, "gras_coul": C["texte"]}),
+        ]
+
+    # La hauteur des cartes dépend de l'en-tête : un titre et un contexte sur deux lignes la réduisent. PowerPoint
+    # coupe les lignes un peu plus tôt qu'un navigateur : le texte est mesuré sur une largeur réduite de 4 %, et
+    # le numéro, puis le texte, rapetissent juste assez pour tenir dans la carte (36 px de marge basse) : le texte
+    # garde la plus grande taille possible.
+    dispo = bas_etapes - y - 40 - 36
+
+    def besoin(t_num, t_texte):
+        return max(sum(hauteur_opts(x, (lc - 88) * 0.96, t, o) + 18 for x, t, o in contenu(k, d, t_num, t_texte) if x) - 18
+                   for k, d in enumerate(etapes))
+
+    t_num, t_texte = next(((a, b) for b in (28, 26, 24, 22) for a in (96, 80, 64, 56) if besoin(a, b) <= dispo), (56, 22))
+    for k, d in enumerate(etapes):
         x = 120 + k * (lc + 28)
         with sl.bloc():
             sl.rect(x, y, lc, bas_etapes - y, C["fondCarte"], rayon=28)
-            sl.pile(x + 44, y + 40, lc - 88, [
-                (str(k + 1), 96, {"coul": c["encre"], "graisse": 800, "interligne": 0.9}),
-                (d.get("titre", ""), 34, {"graisse": 700, "interligne": 1.2}),
-                (d.get("texte", ""), 28, {"coul": C["texte3"], "interligne": 1.45, "gras_coul": C["texte"]}),
-            ], 18)
+            sl.pile(x + 44, y + 40, lc - 88, contenu(k, d, t_num, t_texte), 18)
     # Cercle de durée (240 px, trait de 10 à l'intérieur), puis infos : ils viennent après les étapes.
     duree = str(s.get("duree", "")).strip()
     nombre, _, unite = re.sub(r"[\s\u00a0\u202f]+", " ", duree).partition(" ")  # espace insécable comprise

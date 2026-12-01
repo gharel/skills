@@ -526,3 +526,27 @@ def test_redites_hors_structure_et_exemple_sans_redite():
     assert m.repetitions(slides) == []
     _, r = support()
     assert not [a for a in r.avertissements if a.startswith(("redite", "notes : même")) or "(quiz) : reprend" in a]
+
+
+def test_exercice_etapes_le_texte_tient_dans_les_cartes():
+    """Titre et contexte sur deux lignes, étapes longues : le texte rapetisse au lieu de déborder des cartes."""
+    donnees = json.loads(EXEMPLE.read_text(encoding="utf-8"))
+    ex = next(x for x in donnees["slides"] if x["type"] == "exercice-etapes")
+    texte = "Choisissez la tâche, les sources, la fréquence et le format du résultat, puis listez ce qu'il ne faut pas faire."
+    serre = dict(
+        ex,
+        titre="Construire une veille ou un tri d'e-mails planifié pour toute l'équipe",
+        contexte="Vous automatisez de bout en bout une tâche récurrente : une veille sur votre secteur ou le tri de vos e-mails.",
+        etapes=[{"titre": t, "texte": texte} for t in ("Préparer", "Réaliser", "Vérifier")],
+    )
+    for slide_json, reduit in ((ex, False), (serre, True)):
+        s, _ = m.normaliser_support(dict(donnees, slides=[slide_json]))
+        slide = presentation(s).slides[0]
+        cartes = [sh for sh in slide.shapes if not (sh.has_text_frame and sh.text_frame.text.strip()) and 500 * PX < sh.width < 580 * PX]
+        textes = [sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip() in {e["texte"] for e in slide_json["etapes"]}]
+        assert len(cartes) == 3 and len(textes) == 3
+        for t in textes:
+            carte = next(c for c in cartes if c.left <= t.left <= c.left + c.width)
+            assert t.top + t.height <= carte.top + carte.height
+            taille = max(r.font.size.pt for p in t.text_frame.paragraphs for r in p.runs if r.font.size)
+            assert (taille < 14) == reduit  # 28 px = 14 pt : la taille du modèle

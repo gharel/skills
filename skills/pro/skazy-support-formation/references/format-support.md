@@ -200,18 +200,19 @@ Le PPTX dévoile chaque slide de contenu clic par clic, sans jamais montrer d'en
 
 Le script prévient au-delà de ces longueurs, qui permettent de tenir dans la slide :
 
-| Champ               | Longueur maximale conseillée     |
-| ------------------- | -------------------------------- |
-| Titre de slide      | 60 caractères                    |
-| `texte`             | 260 caractères                   |
-| `phrase`            | 70 caractères                    |
-| `explication`       | 200 caractères                   |
-| `definition`        | 170 caractères                   |
-| `citation`          | 140 caractères                   |
-| `contexte`          | 180 caractères                   |
-| `question`          | 110 caractères                   |
-| Point de liste      | une ligne, environ 70 caractères |
-| Proposition de quiz | 40 caractères                    |
+| Champ                     | Longueur maximale conseillée     |
+| ------------------------- | -------------------------------- |
+| Titre de slide            | 60 caractères                    |
+| `texte`                   | 260 caractères                   |
+| `phrase`                  | 70 caractères                    |
+| `explication`             | 200 caractères                   |
+| `definition`              | 170 caractères                   |
+| `citation`                | 140 caractères                   |
+| `contexte`                | 180 caractères                   |
+| `question`                | 110 caractères                   |
+| Point de liste            | une ligne, environ 70 caractères |
+| Proposition de quiz       | 40 caractères                    |
+| Étape d'`exercice-etapes` | 90 caractères                    |
 
 ## Contrôles du script
 

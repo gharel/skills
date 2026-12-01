@@ -131,6 +131,7 @@ LONGUEURS = {
     "question": 110,
     "message": 160,
 }
+LONGUEUR_ETAPE = 90  # texte d'une étape d'exercice-etapes
 
 TOUR_DE_TABLE = [
     "Votre prénom et votre poste",
@@ -237,6 +238,13 @@ def normaliser_support(brut: dict, dossier=None) -> tuple[dict, ch.Rapport]:
             valeur = slide.get(champ)
             if isinstance(valeur, str) and len(ch.sans_gras(valeur)) > maxi:
                 r.avertir("slide {} ({}) : « {} » long ({} caractères, {} conseillés).".format(i, t, champ, len(valeur), maxi))
+        if t == "exercice-etapes":
+            # Les cartes d'étapes ont la hauteur que leur laisse l'en-tête : au-delà, le texte rapetisse dans le PPTX.
+            for k, e in enumerate(slide.get("etapes") or [], 1):
+                texte = ch.sans_gras(e.get("texte", "") if isinstance(e, dict) else str(e))
+                if len(texte) > LONGUEUR_ETAPE:
+                    r.avertir("slide {} (exercice-etapes) : étape {} longue ({} caractères, {} conseillés).".format(
+                        i, k, len(texte), LONGUEUR_ETAPE))
         if t == "chapitre":
             num_chapitre += 1
             slide.setdefault("numero", num_chapitre)

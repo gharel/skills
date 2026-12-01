@@ -4,6 +4,11 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-01
 
+### skazy-support-formation 1.6.1
+
+- PPTX, `exercice-etapes` : le texte des étapes ne déborde plus des cartes. La hauteur des cartes dépend de l'en-tête (titre et contexte sur deux lignes la réduisent) et PowerPoint coupe les lignes plus tôt qu'un navigateur : le texte est mesuré avec une marge, puis le numéro et, si besoin, le texte rapetissent juste assez pour tenir.
+- Le contrôle du JSON signale une étape d'`exercice-etapes` de plus de 90 caractères.
+
 ### skazy-support-formation 1.6.0
 
 - Captures simulées : une image de `contenu`, `capture`, `image`, `avant-apres` ou d'une étape du `pas-a-pas` peut être décrite par `{"maquette": {…}}` (fenêtre, menu latéral, panneau, et 14 blocs : titre, liste, menu déroulant, formulaire, conversation, action d'agent, cartes, tableau, code…). `scripts/maquette.py` la dessine avec Pillow aux proportions de l'emplacement, avec la mention « Capture simulée », et ajuste le zoom au contenu.

@@ -9,9 +9,19 @@ import base64
 import copy
 import re
 
+from pathlib import Path
+
 import charte as ch
 
 FORMAT = "skazy-support"
+
+# Slide « Votre avis compte » : l'enquête de satisfaction est la même pour toutes les formations, son lien et
+# son QR code sont fixes (le champ `qrCode` du JSON n'existe plus).
+ENQUETE_LIEN = "https://forms.gle/eKdcnxqCfGGBEx8A6"
+ENQUETE_LIEN_COURT = "forms.gle/eKdcnxqCfGGBEx8A6"
+ENQUETE_INVITATION = "Vos retours font évoluer la formation. Scannez le QR code ou ouvrez le lien\u00a0:"
+ENQUETE_SVG = Path(__file__).resolve().parent.parent / "assets" / "qr-enquete-satisfaction.svg"
+ENQUETE_PNG = ENQUETE_SVG.with_suffix(".png")
 
 # Type de slide → numéro de la mise en page du modèle « 4. Support de formation par catégorie ».
 TYPES = {
@@ -284,7 +294,7 @@ def normaliser_support(brut: dict, dossier=None) -> tuple[dict, ch.Rapport]:
                 r.erreur("slide {} (quiz) : « bonne » doit être l'indice (0 à {}) de la bonne proposition.".format(i, len(props) - 1))
             slide["bonne"] = bonne
         ou = "slide {} ({})".format(i, t)
-        for champ in ("photo", "image", "qrCode"):
+        for champ in ("photo", "image"):
             if isinstance(slide.get(champ), str):
                 slide[champ] = image(slide[champ], ou)
             elif isinstance(slide.get(champ), dict):

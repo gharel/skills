@@ -104,13 +104,13 @@ def test_images_locales_integrees(tmp_path):
         {"type": "capture", "titre": "Interface", "image": absolu, "reperes": [{"titre": "Bouton", "texte": "Ici", "x": 50, "y": 50}]},
         {"type": "avant-apres", "titre": "Comparer", "avant": {"texte": "A", "image": "capture.png"}, "apres": {"texte": "B", "image": "absent.png"}},
         {"type": "pas-a-pas", "titre": "Étapes", "etapes": [{"texte": "Un", "image": "capture.png"}, {"texte": "Deux"}, {"texte": "Trois"}]},
-        {"type": "evaluation", "qrCode": "capture.png"},
+        {"type": "evaluation"},
     ]
     donnees = json.loads(EXEMPLE.read_text(encoding="utf-8"))
     donnees["formation"]["photoFormateur"] = "capture.png"
     s, rapport = m.normaliser_support(dict(donnees, slides=slides), tmp_path)
-    contenu, capture, comparer, etapes, evaluation = s["_slides"][1:6]
-    for url in (contenu["image"], capture["image"], comparer["avant"]["image"], etapes["etapes"][0]["image"], evaluation["qrCode"]):
+    contenu, capture, comparer, etapes = s["_slides"][1:5]
+    for url in (contenu["image"], capture["image"], comparer["avant"]["image"], etapes["etapes"][0]["image"]):
         assert url.startswith("data:image/png;base64,")
     assert comparer["apres"]["image"].startswith("https://images.unsplash.com/")  # introuvable : signalé
     assert any("absent.png" in a for a in rapport.avertissements)
@@ -430,8 +430,9 @@ def test_pptx_allege():
     assert maitre.count("<p:sldLayoutId ") == 1
     images = [Image.open(io.BytesIO(z.read(n))) for n in noms if n.startswith("ppt/media/") and n.endswith(".png")]
     # Palette pour le logo et les icônes seulement : les stickers (carrés, 300 px et plus) gardent leurs
-    # couleurs vraies, au double de leur taille d'affichage.
-    stickers = [im for im in images if im.width >= 300 and abs(im.width - im.height) <= 4]
+    # couleurs vraies, au double de leur taille d'affichage. Le QR code de l'enquête (noir et blanc, mode « 1 »)
+    # n'est pas un sticker.
+    stickers = [im for im in images if im.width >= 300 and abs(im.width - im.height) <= 4 and im.mode != "1"]
     assert stickers and all(im.mode == "RGBA" for im in stickers)
     assert len(presentation(s).slides) == len(s["_slides"])
 
@@ -550,3 +551,45 @@ def test_exercice_etapes_le_texte_tient_dans_les_cartes():
             assert t.top + t.height <= carte.top + carte.height
             taille = max(r.font.size.pt for p in t.text_frame.paragraphs for r in p.runs if r.font.size)
             assert (taille < 14) == reduit  # 28 px = 14 pt : la taille du modèle
+
+
+LIEN_ENQUETE = "https://forms.gle/eKdcnxqCfGGBEx8A6"
+
+
+def test_evaluation_enquete_de_satisfaction_fixe():
+    """Slide « Votre avis compte » : lien cliquable et QR code fixes, quel que soit le JSON (même un `qrCode`)."""
+    from support_html import rendre_html
+
+    donnees = json.loads(EXEMPLE.read_text(encoding="utf-8"))
+    s, _ = m.normaliser_support(dict(donnees, slides=[{"type": "couverture"}, {"type": "evaluation", "qrCode": "ancien.png"}]))
+    html = rendre_html(s)
+    assert html.count('href="{}"'.format(LIEN_ENQUETE)) == 2  # texte et image
+    assert "ouvrez le lien&nbsp;:" in html or "ouvrez le lien\u00a0:" in html
+    assert "forms.gle/eKdcnxqCfGGBEx8A6</a>" in html
+    assert "data:image/svg+xml;base64," in html and "QR code de l'enquête de satisfaction" in html
+    assert "ancien.png" not in html and "image-slot" not in html.split("Votre avis compte")[1].split("</section>")[0]
+
+    from pptx.util import Emu
+
+    diapo = presentation(s).slides[1]
+    liens = [sh for sh in diapo.shapes if sh.click_action.hyperlink.address == LIEN_ENQUETE]
+    images = [sh for sh in liens if sh.shape_type == 13]
+    assert len(images) == 1 and abs(Emu(images[0].width).pt * 2 - 224) < 1  # QR code cliquable, 224 px
+    assert any(sh.has_text_frame and "forms.gle/eKdcnxqCfGGBEx8A6" in sh.text_frame.text for sh in liens)
+    assert any(sh.has_text_frame and "ouvrez le lien" in sh.text_frame.text for sh in diapo.shapes)
+
+
+def test_qr_enquete_png_et_svg_identiques():
+    """Le PNG (PPTX) reprend module pour module le SVG (HTML)."""
+    from PIL import Image
+
+    modules = set()
+    svg = m.ENQUETE_SVG.read_text(encoding="utf-8")
+    for x, y, w, h in re.findall(r"M(\d+) (\d+)h(\d+)v(\d+)h-\d+z", svg.split("<path")[1]):
+        modules |= {(int(x) + i, int(y) + j) for i in range(int(w)) for j in range(int(h))}
+    png = Image.open(m.ENQUETE_PNG).convert("L")
+    n = int(re.search(r'viewBox="0 0 (\d+)', svg).group(1))
+    k = png.width // n
+    noirs = {(x, y) for x in range(n) for y in range(n) if png.getpixel((x * k + k // 2, y * k + k // 2)) < 128}
+    assert noirs == modules
+    assert LIEN_ENQUETE in svg

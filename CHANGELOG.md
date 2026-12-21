@@ -2,6 +2,19 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-21
+
+### skazy-plan-formation 1.6.1
+
+- Alignement recopié depuis le commit 0763f33 de design-skazy : le modèle de plan est inchangé (86 textes comparés, 0 écart), aucun changement de rendu.
+
+### skazy-support-formation 1.7.0
+
+- Slide « Votre avis compte » (type `evaluation`) alignée sur le modèle de design-skazy : la carte « 2 · Satisfaction » dit « Vos retours font évoluer la formation. Scannez le QR code ou ouvrez le lien : » et donne le lien cliquable `forms.gle/eKdcnxqCfGGBEx8A6` (enquête de satisfaction, https://forms.gle/eKdcnxqCfGGBEx8A6).
+- Le QR code de l'enquête est fixe : `assets/qr-enquete-satisfaction.svg` (HTML) et `.png` (PPTX), lien ouvert dans un nouvel onglet. Dans le PPTX, le texte du lien et l'image du QR code sont tous deux cliquables.
+- Le champ `qrCode` de `evaluation` n'existe plus (ignoré s'il est donné) ; le QR code de satisfaction n'est plus un emplacement à compléter. `SKILL.md` et `references/format-support.md` mis à jour.
+- Classes de la charte renommées (`sf-0f346f` et `sf-2e8d2c` deviennent `sf-0833de`, `sf-93dd6a`, `sf-6bbd6f`, `sf-fccd26`) ; alignement avec le modèle revérifié et verrouillé (436 textes, 0 écart).
+
 ## 2026-12-01
 
 ### skazy-quiz 1.3.0

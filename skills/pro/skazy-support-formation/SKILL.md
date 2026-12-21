@@ -3,7 +3,7 @@ name: skazy-support-formation
 description: "Crée le support de formation (diaporama) d'une formation Skazy Formation à partir de son plan de formation (JSON du skill skazy-plan-formation, DOCX, PDF ou simple texte). Découpe chaque partie du programme en slides variées, une idée par slide, avec exercices pratiques, quiz, points à retenir et notes formateur, en suivant les 30 mises en page du modèle « Support de formation » du design system Skazy Formation (couleurs, photos et stickers de la catégorie). Produit un HTML à projeter ou à imprimer en PDF et un PPTX pour PowerPoint ou Google Slides. À utiliser dès que l'on demande un support, un diaporama, des slides, un deck ou une présentation de formation, ou de transformer un plan en support."
 license: Propriétaire. Réservé à Skazy Formation.
 metadata:
-  version: '1.6.2'
+  version: '1.7.0'
   categorie: pro
   auteur: Guillaume Harel, Skazy Formation
   source: https://github.com/gharel/skills
@@ -59,7 +59,7 @@ Tu rédiges le contenu dans un fichier JSON. Un script produit le HTML et le PPT
 6. **Livrer** :
    - **Résumé** : nombre de slides, chapitres, exercices et quiz.
    - **Captures simulées** : liste-les (slides et écrans représentés) ; le formateur peut les remplacer par de vraies captures (chemin du fichier dans `image`).
-   - **Emplacements à compléter** : les captures restées vides, s'il y en a, et le QR code de satisfaction.
+   - **Emplacements à compléter** : les captures restées vides, s'il y en a. Le QR code de la slide « Votre avis compte » n'est pas à compléter : il est fixe et mène à l'enquête de satisfaction (https://forms.gle/eKdcnxqCfGGBEx8A6), lien cliquable sur le texte et sur l'image, dans le HTML comme dans le PPTX.
    - **HTML** : flèches pour naviguer, **N** pour les notes formateur, **F** pour le plein écran, bouton PDF pour l'impression en 16:9.
    - **PPTX** : s'ouvre dans PowerPoint ; dans Google Slides, passer par Fichier > Importer des diapositives. Les notes formateur sont dans les notes du présentateur. Chaque slide de contenu se dévoile clic par clic, en fondu de 0,4 s (`"animations": false` dans `formation` pour les retirer).
    - **Suite** : propose de créer le quiz de la formation à partir de ce support avec le skill `skazy-quiz`.

@@ -22,9 +22,18 @@ from pathlib import Path
 
 import charte as ch
 from charte import esc
-from support_modele import touches
+from support_modele import ENQUETE_INVITATION, ENQUETE_LIEN, ENQUETE_LIEN_COURT, ENQUETE_SVG, touches
 
 C = ch.COULEURS
+
+# Enquête de satisfaction : lien et QR code fixes, définis dans support_modele.
+
+
+@lru_cache(maxsize=None)
+def qr_enquete() -> str:
+    """QR code de l'enquête en data URI : le HTML reste un seul fichier."""
+    return "data:image/svg+xml;base64," + base64.b64encode(ENQUETE_SVG.read_bytes()).decode()
+
 
 # Classes du modèle employées sur la plupart des slides.
 SECTION = "sf-b45648"  # slide sur fond blanc (voir FOND pour les autres)
@@ -706,16 +715,18 @@ def ressources(s, f):
 
 
 def evaluation(s, f):
-    qr = visuel(s.get("qrCode"), "QR code", 12)
+    # Le QR code de l'enquête de satisfaction est fixe : même lien et même image dans tous les supports.
     return """<div class="sf-b4b4b8">
 <h2 class="{h2}">{titre}</h2>
 <div class="sf-e65200">
 <div class="sf-7035b1"><span class="{surtitre}">1 · Quiz final</span><span class="sf-c000eb">Mesurez votre progression</span><p class="sf-18aa66">Quelques questions pour vérifier ce que vous avez retenu de la formation.</p><span class="sf-55a134">{acces}</span></div>
-<div class="sf-0f346f"><div class="sf-b9d24a"><span class="{surtitre}">2 · Satisfaction</span><span class="sf-c000eb">Trois minutes, anonyme</span><p class="sf-5acb09">Vos retours font évoluer la formation. Scannez le QR code.</p></div><div class="sf-2e8d2c">{qr}</div></div>
+<div class="sf-0833de"><div class="sf-b9d24a"><span class="{surtitre}">2 · Satisfaction</span><span class="sf-c000eb">Trois minutes, anonyme</span><p class="sf-5acb09">{invitation}</p><a href="{lien}" target="_blank" rel="noopener" class="sf-93dd6a">{lien_court}</a></div><a href="{lien}" target="_blank" rel="noopener" aria-label="Ouvrir l'enquête de satisfaction" class="sf-6bbd6f"><img src="{qr}" alt="QR code de l'enquête de satisfaction" class="sf-fccd26"></a></div>
 </div>
 <p class="sf-77556a">{message}</p>
 </div>""".format(h2=H2, titre=esc(s.get("titre") or "Votre avis compte"), surtitre=SURTITRE,
-                 acces=esc(s.get("quiz") or "Sur kahoot.it, code affiché à l'écran"), qr=qr,
+                 acces=esc(s.get("quiz") or "Sur kahoot.it, code affiché à l'écran"),
+                 invitation=esc(ENQUETE_INVITATION), lien=_html.escape(ENQUETE_LIEN, quote=True),
+                 lien_court=_html.escape(ENQUETE_LIEN_COURT), qr=qr_enquete(),
                  message=esc(s.get("message") or "Votre attestation de fin de formation vous parvient par e-mail."))
 
 

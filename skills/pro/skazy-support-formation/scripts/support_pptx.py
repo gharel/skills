@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 
 import charte as ch
-from support_modele import touches
+from support_modele import ENQUETE_INVITATION, ENQUETE_LIEN, ENQUETE_LIEN_COURT, ENQUETE_PNG, touches
 
 ch.exiger("pptx", "PIL")
 
@@ -1555,17 +1555,26 @@ def evaluation(sl: Slide, s):
         sl.pastille(176, bas - 56 - 73, s.get("quiz") or "Sur kahoot.it, code affiché à l'écran", 30, pad_x=32, pad_y=14,
                     majuscules=False)
     with sl.bloc():
+        # Carte du modèle : padding 56, texte (1fr) puis QR code de 240 px, écart 32.
         sl.rect(976, y, 824, bas - y, C["fondCarte"], rayon=32)
+        lien = {"coul": C["primaireFonce"]}
         elements = [
             ("2 · Satisfaction", 24, surtitre),
             ("Trois minutes, anonyme", 44, {"graisse": 700, "interligne": 1.15}),
-            ("Vos retours font évoluer la formation. Scannez le QR code.", 30, {"coul": C["texte2"]}),
+            (ENQUETE_INVITATION, 30, {"coul": C["texte2"]}),
         ]
-        total = sum(hauteur_opts(t, 392, tl, o) for t, tl, o in elements) + 22 * 2
-        sl.pile(1032, (y + bas) / 2 - total / 2, 392, elements, 22)
-        qx, qy = 1464, (y + bas) / 2 - 140
-        sl.rect(qx, qy, 280, 280, "#FFFFFF", rayon=24)
-        sl.visuel(s.get("qrCode"), qx + 16, qy + 16, 248, 248, "QR code", 12)
+        largeur_texte = 824 - 2 * 56 - 240 - 32
+        h_lien = hauteur(ENQUETE_LIEN_COURT, largeur_texte, 26, 1.5, 800)
+        total = sum(hauteur_opts(t, largeur_texte, tl, o) for t, tl, o in elements) + h_lien + 22 * 3
+        haut = (y + bas) / 2 - total / 2
+        fin = sl.pile(1032, haut, largeur_texte, elements, 22)
+        sl.texte(1032, fin + 22, largeur_texte, h_lien + 4, ENQUETE_LIEN_COURT, 26, lien["coul"], graisse=800, lien=ENQUETE_LIEN,
+                 souligne=True)
+        qx, qy = 976 + 824 - 56 - 240, (y + bas) / 2 - 120
+        fond = sl.rect(qx, qy, 240, 240, "#FFFFFF", rayon=24)
+        fond.click_action.hyperlink.address = ENQUETE_LIEN
+        qr = sl.image(ENQUETE_PNG.read_bytes(), qx + 8, qy + 8, 224, 224)
+        qr.click_action.hyperlink.address = ENQUETE_LIEN
     with sl.bloc():
         sl.texte(120, 920 - h_m, 1680, h_m + 4, message, 28, C["texte4"])
 

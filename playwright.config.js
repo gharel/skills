@@ -12,6 +12,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/`,
     ...devices['Desktop Chrome'],
+    // Tests toujours muets.
+    launchOptions: { args: ['--mute-audio'] },
   },
   webServer: {
     // Le site est construit par npm run construire avant les tests.

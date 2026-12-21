@@ -23,13 +23,14 @@ L'identifiant du quiz et le nom du fichier viennent du titre : « Power BI : pre
 - **Mélange des six types** : QCM, vrai ou faux, choix multiples, réponse libre, curseur, remise en ordre. Repère : 4 ou 5 QCM, 2 vrai ou faux, 1 choix multiples, 1 ou 2 réponses libres, 1 curseur, 1 remise en ordre. La part de vrai ou faux par défaut du skill (25 %) ne s'applique pas.
 - **Durées** :
 
-  | Type                   | Durée                                |
-  | ---------------------- | ------------------------------------ |
-  | Vrai ou faux           | 20 s                                 |
-  | QCM                    | 40 s, 50 s si la question est longue |
-  | Choix multiples        | 50 s                                 |
-  | Réponse libre, curseur | 30 s                                 |
-  | Remise en ordre        | 40 s, 45 s si elle est longue        |
+  | Type            | Durée                                |
+  | --------------- | ------------------------------------ |
+  | Vrai ou faux    | 20 s                                 |
+  | QCM             | 40 s, 50 s si la question est longue |
+  | Choix multiples | 50 s                                 |
+  | Réponse libre   | 45 s (saisie au clavier)             |
+  | Curseur         | 30 s                                 |
+  | Remise en ordre | 40 s, 45 s si elle est longue        |
 
   Le script ramène toute autre durée à celle du projet (50 s ou 45 s quand l'intitulé et les propositions dépassent 180 caractères).
 

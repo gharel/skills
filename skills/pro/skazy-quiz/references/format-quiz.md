@@ -66,7 +66,7 @@ L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, descrip
 { "type": "single", "text": "Par quel caractère commence toujours une formule ?", "answers": ["Le signe +", "Le symbole $", "Le signe =", "Une parenthèse"], "correct": [2], "time": 20, "points": 1, "explanation": "Sans le signe =, Excel traite la saisie comme du texte." }
 { "type": "multiple", "text": "Lesquelles de ces fonctions agrègent une plage ?", "answers": ["SOMME", "MOYENNE", "SI", "MAX"], "correct": [0, 1, 3], "time": 30, "points": 1 }
 { "type": "truefalse", "text": "Une référence relative reste figée à la recopie.", "truth": false, "time": 15, "points": 1 }
-{ "type": "text", "text": "Quelle fonction teste une condition ?", "accepted": ["SI", "fonction SI"], "time": 30, "points": 1 }
+{ "type": "text", "text": "Quelle fonction teste une condition ?", "accepted": ["SI", "fonction SI"], "time": 45, "points": 1 }
 { "type": "slider", "text": "Combien de parts au plus dans un graphique en secteurs ?", "slider": { "min": 1, "max": 10, "step": 1, "answer": 5, "tolerance": 0 }, "time": 30, "points": 1 }
 { "type": "order", "text": "Remettez dans l'ordre les étapes de la recopie.", "items": ["Sélectionner la cellule", "Saisir la poignée", "Faire glisser", "Vérifier"], "time": 45, "points": 1 }
 ```

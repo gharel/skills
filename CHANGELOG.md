@@ -4,6 +4,11 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-21
 
+### skazy-quiz 1.4.0
+
+- Réponse libre (`text`) : 45 s par défaut au lieu de 30 s, pour laisser le temps de taper la réponse au clavier. Vaut pour le JSON du Quiz Skazy (`TEMPS_DEFAUT`), le lien direct et l'ajout au projet Quiz, dont la règle est désormais « 45 s pour la saisie au clavier » (`TEMPS_PROJET`, constructeur `saisie()` à 45 s, comme le Quiz 1.2.0). Google Forms n'a pas de temps par question : inchangé.
+- `SKILL.md`, `references/regles-qcm.md`, `references/projet-quiz.md`, `references/format-quiz.md` et l'exemple mis à jour ; test `test_reponse_libre_45_s`.
+
 ### skazy-support-formation 1.7.1
 
 - Slide « Votre avis compte » (type `evaluation`) : le bouton du quiz final n'indique plus d'outil. Texte par défaut « Code affiché à l'écran » (au lieu de « Sur kahoot.it, code affiché à l'écran »), comme dans le modèle de design-skazy. `references/format-support.md` et `references/pedagogie.md` ne citent plus Kahoot ; le skill `skazy-quiz` est inchangé.

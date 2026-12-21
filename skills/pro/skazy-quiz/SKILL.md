@@ -3,7 +3,7 @@ name: skazy-quiz
 description: "Crée le quiz d'évaluation d'une formation à partir de son support de formation (JSON du skill skazy-support-formation, PPTX, PDF, HTML ou texte) ou d'un cours, sans rien inventer d'absent du support. Questions progressives (QCM, choix multiples, vrai ou faux, réponse libre, curseur, remise en ordre) avec bonnes réponses et explications. Sorties au choix : fichier d'import Kahoot (.xlsx), script Google Forms (formulaire en mode quiz) ou JSON pour le Quiz de Skazy Formation, avec un lien direct qui ouvre le quiz. Demande aussi s'il faut ajouter le quiz à la bibliothèque du projet Quiz (dépôt gharel/quiz), au format du projet. À utiliser dès que l'on demande un quiz, un QCM, un vrai ou faux, un questionnaire d'évaluation, un test de positionnement ou un Kahoot à partir d'un support ou d'un cours."
 license: Propriétaire. Réservé à Skazy Formation.
 metadata:
-  version: '1.3.0'
+  version: '1.4.0'
   categorie: pro
   auteur: Guillaume Harel, Skazy Formation
   source: https://github.com/gharel/skills
@@ -45,7 +45,8 @@ En plus de ces sorties, le quiz peut être **ajouté au projet Quiz** : fichier 
    - 4 propositions par QCM, une seule bonne réponse ;
    - distracteurs plausibles ;
    - bonne réponse placée à des endroits variés ;
-   - une explication courte par question.
+   - une explication courte par question ;
+   - 45 s pour une réponse libre (`text`), le temps de taper la réponse au clavier.
 
    **Quiz ajouté au projet Quiz** : applique en plus [references/projet-quiz.md](references/projet-quiz.md), qui l'emporte en cas de différence. Notamment : 10 questions (12 pour Microsoft 365) qui mélangent les six types, durées du projet, QCM dont la bonne réponse ne se repère ni à sa longueur ni à son évidence, aucun distracteur humoristique, aucune question déjà posée dans un autre quiz de la bibliothèque, titre « Sujet » ou « Sujet : angle » sans durée ni niveau.
 

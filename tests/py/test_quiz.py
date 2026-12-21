@@ -169,6 +169,24 @@ def test_temps_de_l_editeur():
     assert not any("ramené" in a for a in rapport.avertissements)
 
 
+def test_reponse_libre_45_s():
+    """Saisie au clavier : 45 s par défaut pour une réponse libre, dans le Quiz Skazy comme dans le projet Quiz."""
+    assert rq.TEMPS_DEFAUT["text"] == 45
+    assert rq.TEMPS_PROJET["text"] == [45] and rq.TEMPS_CONSTRUCTEUR["text"] == 45
+    q, rapport = rq.normaliser_quiz(quiz_projet())
+    assert rapport.erreurs == []
+    libre = q["questions"][4]
+    assert libre["type"] == "text" and libre["time"] == 45
+    assert rq.export_skazy(q)["quiz"]["questions"][4]["time"] == 45
+    assert rq.lire_lien(rq.lien_partage(q))["questions"][4]["time"] == 45
+    donnees = quiz_projet()
+    donnees["questions"][4]["time"] = 30
+    q, rapport = rq.normaliser_quiz(donnees)
+    p = rq.preparer_projet(q, rapport)
+    assert p["questions"][4]["time"] == 45
+    assert any("5 (45 s au lieu de 30 s)" in a for a in rapport.avertissements)
+
+
 def test_projet_fichier_ts():
     q, rapport = rq.normaliser_quiz(quiz_projet())
     p = rq.preparer_projet(q, rapport)

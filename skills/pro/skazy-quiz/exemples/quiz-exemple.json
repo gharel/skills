@@ -63,7 +63,7 @@
         "type": "text",
         "text": "Quelle fonction affiche « Objectif atteint » si les ventes dépassent 1 000 ?",
         "accepted": ["SI", "fonction SI", "=SI"],
-        "time": 30,
+        "time": 45,
         "points": 1,
         "explanation": "SI(test ; valeur si vrai ; valeur si faux)."
       },

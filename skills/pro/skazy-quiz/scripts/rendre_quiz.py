@@ -36,7 +36,7 @@ URL_QUIZ = "https://gharel.github.io/quiz/"
 TYPES = ("single", "multiple", "truefalse", "text", "slider", "order")
 LIBELLES = {"single": "QCM", "multiple": "Choix multiples", "truefalse": "Vrai ou faux", "text": "Réponse libre", "slider": "Curseur", "order": "Remise en ordre"}
 TEMPS = [5, 10, 15, 20, 30, 40, 45, 50, 60, 90, 120]
-TEMPS_DEFAUT = {"single": 20, "multiple": 30, "truefalse": 15, "text": 30, "slider": 30, "order": 40}
+TEMPS_DEFAUT = {"single": 20, "multiple": 30, "truefalse": 15, "text": 45, "slider": 30, "order": 40}  # réponse libre : 45 s pour la saisie au clavier
 TEMPS_KAHOOT = [5, 10, 20, 30, 60, 90, 120, 240]
 CATEGORIES_QUIZ = {"bureautique", "dev", "web", "gestion", "graphisme", "ia", "nocode", "webmarketing", "data", "general"}
 NIVEAUX = {"initiation": 1, "debutant": 1, "intermediaire": 2, "avance": 3, "perfectionnement": 3, "expert": 3}
@@ -478,9 +478,9 @@ def export_corrige(q: dict) -> str:
 # ---------------------------------------------------------------- projet Quiz (dépôt gharel/quiz)
 
 # Durées de la bibliothèque du projet (AGENTS.md du dépôt quiz, importes.test.ts) : la première est celle par défaut.
-TEMPS_PROJET = {"truefalse": [20], "single": [40, 50], "multiple": [50], "text": [30], "slider": [30], "order": [40, 45]}
+TEMPS_PROJET = {"truefalse": [20], "single": [40, 50], "multiple": [50], "text": [45], "slider": [30], "order": [40, 45]}
 # Durées des constructeurs de src/data/build.ts : le fichier ne les répète pas.
-TEMPS_CONSTRUCTEUR = {"truefalse": 20, "single": 40, "multiple": 50, "text": 30, "slider": 30, "order": 40}
+TEMPS_CONSTRUCTEUR = {"truefalse": 20, "single": 40, "multiple": 50, "text": 45, "slider": 30, "order": 40}
 CONSTRUCTEURS = {"single": "qcm", "multiple": "qcm", "truefalse": "vf", "text": "saisie", "slider": "curseur", "order": "ordre"}
 QUESTION_LONGUE = 180  # caractères (intitulé et propositions) au-delà desquels un QCM passe à 50 s et une remise en ordre à 45 s
 CHAINE_TS = r"'((?:[^'\\]|\\.)*)'"
@@ -536,7 +536,7 @@ def preparer_projet(q: dict, r: ch.Rapport) -> dict:
         r.avertir("projet : apostrophes droites ou tirets cadratins remplacés par ’ et - dans {} texte(s).".format(retouches))
     if durees:
         r.avertir("projet : durées ramenées à celles du projet (vrai ou faux 20 s, QCM 40 ou 50 s, choix multiples 50 s, "
-                  "réponse libre et curseur 30 s, remise en ordre 40 ou 45 s) pour les questions {}.".format(", ".join(durees)))
+                  "réponse libre 45 s, curseur 30 s, remise en ordre 40 ou 45 s) pour les questions {}.".format(", ".join(durees)))
     return p
 
 

@@ -97,12 +97,13 @@ Pour chaque question, une explication courte, de 300 caractères au plus, qui di
 | `single`    | 20 s             |
 | `multiple`  | 30 s             |
 | `truefalse` | 15 s             |
-| `text`      | 30 s             |
+| `text`      | 45 s             |
 | `slider`    | 30 s             |
 | `order`     | 40 s             |
 
+- Réponse libre (`text`) : 45 s, pour laisser le temps de taper la réponse au clavier.
 - Valeurs de temps possibles : 5, 10, 15, 20, 30, 40, 45, 50, 60, 90 ou 120 s.
-- Quiz ajouté au projet Quiz : durées du projet (vrai ou faux 20 s, QCM 40 s ou 50 s si longue, choix multiples 50 s, réponse libre et curseur 30 s, remise en ordre 40 s ou 45 s), voir [projet-quiz.md](projet-quiz.md).
+- Quiz ajouté au projet Quiz : durées du projet (vrai ou faux 20 s, QCM 40 s ou 50 s si longue, choix multiples 50 s, réponse libre 45 s, curseur 30 s, remise en ordre 40 s ou 45 s), voir [projet-quiz.md](projet-quiz.md).
 - Points : 1 (standard), 2 (question importante, double) ou 0 (question d'échauffement sans points).
 
 ## Contrôle avant de livrer

@@ -724,7 +724,7 @@ def evaluation(s, f):
 </div>
 <p class="sf-77556a">{message}</p>
 </div>""".format(h2=H2, titre=esc(s.get("titre") or "Votre avis compte"), surtitre=SURTITRE,
-                 acces=esc(s.get("quiz") or "Sur kahoot.it, code affiché à l'écran"),
+                 acces=esc(s.get("quiz") or "Code affiché à l'écran"),
                  invitation=esc(ENQUETE_INVITATION), lien=_html.escape(ENQUETE_LIEN, quote=True),
                  lien_court=_html.escape(ENQUETE_LIEN_COURT), qr=qr_enquete(),
                  message=esc(s.get("message") or "Votre attestation de fin de formation vous parvient par e-mail."))

@@ -4,6 +4,15 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-21
 
+### skazy-support-formation 1.7.1
+
+- Slide « Votre avis compte » (type `evaluation`) : le bouton du quiz final n'indique plus d'outil. Texte par défaut « Code affiché à l'écran » (au lieu de « Sur kahoot.it, code affiché à l'écran »), comme dans le modèle de design-skazy. `references/format-support.md` et `references/pedagogie.md` ne citent plus Kahoot ; le skill `skazy-quiz` est inchangé.
+- Alignement recopié depuis le commit 03d3d0f de design-skazy : modèle revérifié et verrouillé (436 textes, 0 écart).
+
+### skazy-plan-formation 1.6.2
+
+- Alignement recopié depuis le commit 03d3d0f de design-skazy : le modèle de plan est inchangé (86 textes comparés, 0 écart), aucun changement de rendu.
+
 ### skazy-plan-formation 1.6.1
 
 - Alignement recopié depuis le commit 0763f33 de design-skazy : le modèle de plan est inchangé (86 textes comparés, 0 écart), aucun changement de rendu.

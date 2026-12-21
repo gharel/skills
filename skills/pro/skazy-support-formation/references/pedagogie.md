@@ -83,7 +83,7 @@ Alterne les mises en page : deux slides consécutives n'utilisent jamais la mêm
 - **Une notion par quiz.** Deux quiz du support ne portent pas sur la même notion ; privilégie les notions qui n'ont pas encore de rappel.
 - La bonne réponse ne doit pas toujours être à la même place.
 - L'`explication` s'affiche dans les notes de la slide réponse.
-- Le quiz final complet se fait avec le skill `skazy-quiz` (Kahoot, Google Forms ou Quiz Skazy) : la slide `evaluation` y renvoie.
+- Le quiz final complet se fait avec le skill `skazy-quiz` : la slide `evaluation` y renvoie.
 
 ## Notes formateur
 

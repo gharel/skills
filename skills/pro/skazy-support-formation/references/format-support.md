@@ -165,14 +165,14 @@ Les champs marqués `*` sont obligatoires. Les nombres entre crochets donnent la
 
 ### Clôture
 
-| Type                 | Rôle                                                              | Champs                                                                                              |
-| -------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `evaluation`         | Quiz final et enquête de satisfaction (lien et QR code fixes)     | `titre`, `quiz` (texte du bouton, par exemple « Sur kahoot.it, code affiché à l'écran »), `message` |
-| `ressources`         | Liens pour continuer (le lien skazy.nc est mis en avant)          | `titre`, `ressources*` [1-4] : `{titre, texte, lien}`                                               |
-| `questions`          | « Avez-vous des questions ? », avec le contact du formateur       | `titre`, `photo`                                                                                    |
-| `battle`             | Jeu en équipes : chaque équipe prépare des questions pour l'autre | `titre`, `accroche`, `regles` [4]                                                                   |
-| `accompagnement-360` | Les pôles Skazy (com, numérique, data, formation)                 | —                                                                                                   |
-| `autres-formations`  | Les 9 catégories du catalogue Skazy Formation                     | `texte`                                                                                             |
+| Type                 | Rôle                                                              | Champs                                                                               |
+| -------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `evaluation`         | Quiz final et enquête de satisfaction (lien et QR code fixes)     | `titre`, `quiz` (texte du bouton, par exemple « Code affiché à l'écran »), `message` |
+| `ressources`         | Liens pour continuer (le lien skazy.nc est mis en avant)          | `titre`, `ressources*` [1-4] : `{titre, texte, lien}`                                |
+| `questions`          | « Avez-vous des questions ? », avec le contact du formateur       | `titre`, `photo`                                                                     |
+| `battle`             | Jeu en équipes : chaque équipe prépare des questions pour l'autre | `titre`, `accroche`, `regles` [4]                                                    |
+| `accompagnement-360` | Les pôles Skazy (com, numérique, data, formation)                 | —                                                                                    |
+| `autres-formations`  | Les 9 catégories du catalogue Skazy Formation                     | `texte`                                                                              |
 
 ## Animations du PPTX
 

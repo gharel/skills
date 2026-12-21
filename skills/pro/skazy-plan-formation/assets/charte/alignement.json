@@ -1,12 +1,12 @@
 {
-  "design": "0763f335d772e6b1b78a4db0069a0ed0395cc46c",
+  "design": "03d3d0fd7c9ade0e2100bd4972ea63788aaeef79",
   "modeles": {
     "plan-formation": {
       "empreinte": "4115081baaf22a53e8fca142ada4a4a443cc8ace26c49a66dddb801b461d30f2",
       "skill": "skazy-plan-formation"
     },
     "support-formation": {
-      "empreinte": "a3392419c2cbcd2af31a3d6953fc9791f71e651d22563df043ddbcfd39ae8791",
+      "empreinte": "68421a220769551737ec961c1c7e96024c9a918c4488ee5b08035f91e59f8e4a",
       "skill": "skazy-support-formation"
     }
   }

@@ -1552,7 +1552,7 @@ def evaluation(sl: Slide, s):
             ("Mesurez votre progression", 44, {"graisse": 700, "interligne": 1.15}),
             ("Quelques questions pour vérifier ce que vous avez retenu de la formation.", 30, {"coul": C["texte2"]}),
         ], 22)
-        sl.pastille(176, bas - 56 - 73, s.get("quiz") or "Sur kahoot.it, code affiché à l'écran", 30, pad_x=32, pad_y=14,
+        sl.pastille(176, bas - 56 - 73, s.get("quiz") or "Code affiché à l'écran", 30, pad_x=32, pad_y=14,
                     majuscules=False)
     with sl.bloc():
         # Carte du modèle : padding 56, texte (1fr) puis QR code de 240 px, écart 32.

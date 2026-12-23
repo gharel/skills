@@ -212,7 +212,8 @@ await cp(join(RACINE, 'site'), SITE, { recursive: true });
 await mkdir(join(SITE, 'telechargements'), { recursive: true });
 await mkdir(join(SITE, 'icones'), { recursive: true });
 
-const aujourdhui = new Date().toISOString().slice(0, 10);
+// Date de Nouméa, comme celle des commits et des notes de version : la CI, elle, est à l’heure UTC.
+const aujourdhui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Pacific/Noumea' });
 const dateFr = (iso) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', {
     day: 'numeric',

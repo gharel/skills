@@ -2,6 +2,21 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-24
+
+### notation-etudiants 1.3.2
+
+- La dernière ligne de `SKILL.md` annonçait la version 1.3.0 au lieu de 1.3.1. Les deux numéros concordent, et le contrôle des skills le vérifie désormais. Aucun changement de méthode.
+
+### Site 1.1.0 et installeurs
+
+- Claude Code : la page et la documentation conseillent la commande pour les skills Skazy (le plugin n'apporte pas la charte) et réservent le plugin à UNC ou aux postes qui l'ont.
+- Installeurs : un plugin installé n'écarte plus de Claude Code que les skills de sa catégorie.
+- Étapes d'import dans Claude et ChatGPT reprises des aides officielles (24/12/2026) ; les Skills de ChatGPT sont réservés aux offres Business, Enterprise, Healthcare et Edu.
+- Gemini CLI devient « Antigravity (ex-Gemini CLI) », Windsurf « Devin Desktop (ex-Windsurf) ».
+- Téléphone : tableaux en fiches, commandes coupées après « / » ou un espace avec « Copier » dessous, lien vers les skills dans le mode d'emploi, nom technique sous le titre des cartes.
+- Notes de version et numéro de version en pied de page.
+
 ## 2026-12-23
 
 ### skazy-quiz 1.5.0

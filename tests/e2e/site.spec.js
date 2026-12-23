@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { NOTES } from '../../site/assets/js/notes-version.js';
 
 const SKILLS = [
   'skazy-plan-formation',
@@ -61,9 +62,11 @@ test.describe('Catalogue', () => {
     await expect(page.locator('#panneau-claude')).toBeHidden();
     await page.getByRole('tab', { name: 'ChatGPT' }).press('ArrowRight');
     await expect(page.locator('#panneau-claude-code')).toBeVisible();
-    await expect(page.locator('#panneau-claude-code code').first()).toHaveText(
-      '/plugin marketplace add gharel/skills',
-    );
+    await expect(
+      page
+        .locator('#panneau-claude-code code')
+        .filter({ hasText: '/plugin marketplace add gharel/skills' }),
+    ).toBeVisible();
   });
 
   test('signale une nouvelle version depuis la dernière visite', async ({ page }) => {
@@ -89,7 +92,51 @@ test.describe('Catalogue', () => {
     });
   }
 
-  for (const largeur of [390, 360, 820, 1280]) {
+  test('conseille la commande pour les skills Skazy dans Claude Code', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('tab', { name: 'Claude Code' }).click();
+    const panneau = page.locator('#panneau-claude-code');
+    await expect(panneau).toContainText('Skills Skazy Formation : installez-les par la commande');
+    await expect(panneau.locator('.commande code').first()).toContainText('installer.ps1');
+  });
+
+  test('donne le chemin d’import actuel de Claude et les offres ChatGPT', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('#panneau-claude')).toContainText('Ajouter > Télécharger un plugin');
+    await expect(page.locator('#panneau-claude')).not.toContainText('Importer un skill');
+    await page.getByRole('tab', { name: 'ChatGPT' }).click();
+    await expect(page.locator('#panneau-chatgpt')).toContainText('Business, Enterprise');
+  });
+
+  test('remonte de la première étape aux skills à télécharger', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('./#installer');
+    await page.getByRole('link', { name: 'Voir les skills à télécharger' }).click();
+    await expect(page).toHaveURL(/#catalogue$/);
+    await expect(page.locator('#titre-catalogue')).toBeInViewport();
+  });
+
+  test('le nom technique est juste sous le titre de la carte', async ({ page }) => {
+    await page.goto('./');
+    const titre = await page.locator('.carte__titre').first().boundingBox();
+    const nom = await page.locator('.carte__nom').first().boundingBox();
+    expect(nom.y - (titre.y + titre.height)).toBeLessThan(6);
+  });
+
+  test('ouvre les notes de version depuis le pied de page', async ({ page }) => {
+    await page.goto('./');
+    const version = NOTES[0].version;
+    await expect(page.locator('.pied')).toContainText(`Version ${version}`);
+    const bouton = page.getByRole('button', { name: 'Notes de version' });
+    await bouton.click();
+    const fenetre = page.getByRole('dialog', { name: 'Notes de version' });
+    await expect(fenetre).toContainText(`Version ${version}`);
+    await page.keyboard.press('Escape');
+    await expect(fenetre).toHaveCount(0);
+    await expect(bouton).toBeFocused();
+  });
+
+  for (const largeur of [390, 360, 320, 820, 1280]) {
     test(`pas de défilement horizontal à ${largeur} px`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.goto('./');
@@ -180,7 +227,56 @@ test.describe('Documentation', () => {
     });
   }
 
-  for (const largeur of [360, 820, 1280]) {
+  test('les notes de version s’ouvrent aussi depuis la documentation', async ({ page }) => {
+    await page.goto('documentation.html');
+    await page.getByRole('button', { name: 'Notes de version' }).click();
+    await expect(page.getByRole('dialog', { name: 'Notes de version' })).toBeVisible();
+  });
+
+  for (const largeur of [320, 375, 640]) {
+    test(`aucun tableau ne défile à ${largeur} px`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      await page.goto('documentation.html');
+      const coupes = await page
+        .locator('.tableau')
+        .evaluateAll((l) =>
+          l.filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.getAttribute('aria-label')),
+        );
+      expect(coupes).toEqual([]);
+      await expect(page.locator('.tableau td').first()).toHaveAttribute(
+        'data-colonne',
+        'Assistant',
+      );
+    });
+  }
+
+  for (const largeur of [320, 390]) {
+    test(`à ${largeur} px, « Copier » passe sous la commande, sans mot coupé`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      await page.goto('documentation.html');
+      const defauts = await page.locator('.commande').evaluateAll((blocs) =>
+        blocs.flatMap((bloc) => {
+          const code = bloc.querySelector('code').getBoundingClientRect();
+          const bouton = bloc.querySelector('.copier').getBoundingClientRect();
+          const morceaux = [...bloc.querySelectorAll('.insecable')];
+          const coupe = morceaux.some((m) => m.getBoundingClientRect().right > code.right + 0.5);
+          return bouton.top >= code.bottom && morceaux.length && !coupe ? [] : [bloc.textContent];
+        }),
+      );
+      expect(defauts).toEqual([]);
+    });
+  }
+
+  test('nomme les assistants par leur nom actuel', async ({ page }) => {
+    await page.goto('documentation.html');
+    const texte = await page.locator('main').textContent();
+    expect(texte).toContain('Antigravity (ex-Gemini CLI)');
+    expect(texte).toContain('Devin Desktop (ex-Windsurf)');
+    expect(texte.replaceAll('ex-Gemini CLI', '')).not.toContain('Gemini CLI');
+    expect(texte.replaceAll('ex-Windsurf', '')).not.toContain('Windsurf');
+  });
+
+  for (const largeur of [320, 360, 820, 1280]) {
     test(`pas de défilement horizontal à ${largeur} px`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.goto('documentation.html');

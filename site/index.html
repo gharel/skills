@@ -23,6 +23,7 @@
     />
     <link rel="stylesheet" href="assets/css/charte.css" />
     <link rel="stylesheet" href="assets/css/skills.css" />
+    <link rel="stylesheet" href="assets/css/notes.css" />
     <script>
       // Thème commun aux outils Skazy Formation, appliqué avant l'affichage.
       try {
@@ -162,7 +163,7 @@
                 Claude Code
               </button>
               <button type="button" role="tab" id="onglet-agents" aria-controls="panneau-agents">
-                Codex, Gemini CLI, Cursor…
+                Codex, Antigravity, Cursor…
               </button>
               <button type="button" role="tab" id="onglet-autres" aria-controls="panneau-autres">
                 Autres assistants
@@ -179,19 +180,33 @@
               <ol class="etapes">
                 <li>
                   Téléchargez le skill (bouton <strong>Télécharger le skill</strong> de sa carte).
+                  <a href="#catalogue">Voir les skills à télécharger</a>
                 </li>
                 <li>
-                  Dans Claude, ouvrez <strong>Paramètres &gt; Capacités</strong>, section
-                  <strong>Skills</strong>, puis <strong>Importer un skill</strong> et choisissez le
-                  fichier <code>.zip</code>.
+                  Dans Claude, ouvrez <strong>Paramètres &gt; Capacités</strong> et activez
+                  «&nbsp;Exécution de code et création de fichiers&nbsp;» (ou «&nbsp;Créer et
+                  modifier des fichiers&nbsp;», selon l’affichage).
                 </li>
-                <li>Activez le skill. Claude l’utilise dès qu’une demande le concerne.</li>
+                <li>
+                  Cliquez sur <strong>Plugins</strong> dans la barre latérale, puis
+                  <strong>Ajouter &gt; Télécharger un plugin</strong>, et envoyez le fichier
+                  <code>.zip</code>. Si votre barre latérale affiche encore
+                  «&nbsp;Personnaliser&nbsp;», ouvrez
+                  <strong>Personnaliser &gt; Compétences</strong>, puis le bouton «&nbsp;+&nbsp;»,
+                  <strong>+ Créer une compétence</strong> et
+                  <strong>Télécharger une compétence</strong>.
+                </li>
+                <li>
+                  Vérifiez que le skill est activé. Claude l’utilise dès qu’une demande le concerne.
+                </li>
               </ol>
               <p class="note">
-                <strong>Mise à jour</strong>&nbsp;: supprimez l’ancienne version du skill, puis
-                importez le nouveau <code>.zip</code>. Pensez à désactiver les anciens skills
-                <code>plan-creator</code>, <code>support-creator</code> et <code>qcm-creator</code>,
-                remplacés par les skills Skazy Formation.
+                <strong>Mise à jour</strong>&nbsp;: dans la liste de vos compétences, supprimez
+                l’ancienne version (menu «&nbsp;…&nbsp;», Supprimer), puis envoyez le nouveau
+                <code>.zip</code>. Pensez à désactiver les anciens skills <code>plan-creator</code>,
+                <code>support-creator</code> et <code>qcm-creator</code>, remplacés par les skills
+                Skazy Formation. Offres Team et Enterprise&nbsp;: ces réglages dépendent de votre
+                administrateur.
               </p>
             </div>
 
@@ -203,11 +218,14 @@
             >
               <h3 class="panneau__titre">ChatGPT</h3>
               <p>
-                <strong>Avec les Skills de ChatGPT</strong>&nbsp;: importez le fichier
-                <code>.zip</code> du skill depuis la gestion des skills de votre compte. ChatGPT
-                l’utilise dès qu’une demande le concerne.
+                <strong>Avec un compte Business, Enterprise, Healthcare ou Edu</strong>&nbsp;: dans
+                la barre latérale, ouvrez <strong>Plugins</strong>, onglet
+                <strong>Compétences</strong>, puis
+                <strong>Ajouter &gt; Importer depuis votre ordinateur</strong>, et choisissez le
+                fichier <code>.zip</code> du skill. ChatGPT l’utilise dès qu’une demande le
+                concerne. Les réglages de l’espace de travail peuvent le limiter.
               </p>
-              <p><strong>Sinon, avec un projet</strong>&nbsp;:</p>
+              <p><strong>Avec les autres comptes, passez par un projet</strong>&nbsp;:</p>
               <ol class="etapes">
                 <li>
                   Créez un projet et collez les instructions courtes du skill (bouton
@@ -232,25 +250,49 @@
               aria-labelledby="onglet-claude-code"
             >
               <h3 class="panneau__titre">Claude Code (et Cowork)</h3>
-              <p>Ajoutez le dépôt comme place de marché de plugins, une seule fois&nbsp;:</p>
+              <p>
+                <strong>Skills Skazy Formation</strong>&nbsp;: installez-les par la commande, qui
+                embarque la charte.
+              </p>
+              <p>Windows (PowerShell)&nbsp;:</p>
               <div class="commande">
-                <code>/plugin marketplace add gharel/skills</code>
+                <code>irm https://gharel.github.io/skills/installer.ps1 | iex</code>
                 <button type="button" class="copier" data-copier>Copier</button>
               </div>
-              <p>Puis installez une catégorie de skills (Skazy Formation, UNC)&nbsp;:</p>
+              <p>macOS, Linux et WSL&nbsp;:</p>
               <div class="commande">
-                <code>/plugin install skazy-formation@gharel-skills</code>
+                <code>curl -fsSL https://gharel.github.io/skills/installer.sh | sh</code>
+                <button type="button" class="copier" data-copier>Copier</button>
+              </div>
+              <p>
+                <strong>Skills UNC, ou poste qui a la charte</strong> (dépôt design-skazy)&nbsp;:
+                vous pouvez passer par le plugin. Ajoutez le dépôt comme place de marché, une seule
+                fois&nbsp;:
+              </p>
+              <div class="commande">
+                <code>/plugin marketplace add gharel/skills</code>
                 <button type="button" class="copier" data-copier>Copier</button>
               </div>
               <div class="commande">
                 <code>/plugin install unc@gharel-skills</code>
                 <button type="button" class="copier" data-copier>Copier</button>
               </div>
+              <div class="commande">
+                <code>/plugin install skazy-formation@gharel-skills</code>
+                <button type="button" class="copier" data-copier>Copier</button>
+              </div>
               <p class="note">
-                <strong>Mise à jour</strong>&nbsp;: activez la mise à jour automatique de la place
-                de marché <code>gharel-skills</code> dans <code>/plugin</code>, onglet Marketplaces,
-                ou lancez <code>/plugin marketplace update gharel-skills</code>. Avec le plugin
-                installé, la commande de l’onglet suivant ne double pas les skills dans Claude Code.
+                Sans la charte, les skills Skazy installés par le plugin s’arrêtent sur
+                «&nbsp;Charte Skazy Formation introuvable&nbsp;»&nbsp;: retirez-le (<code
+                  >/plugin uninstall skazy-formation@gharel-skills</code
+                >), puis lancez la commande. Dans Cowork, importez les skills Skazy en
+                <code>.zip</code>, comme dans Claude.
+              </p>
+              <p>
+                <strong>Mise à jour</strong>&nbsp;: relancez la commande. Pour un plugin, activez la
+                mise à jour automatique de la place de marché <code>gharel-skills</code> dans
+                <code>/plugin</code>, onglet Marketplaces, ou lancez
+                <code>/plugin marketplace update gharel-skills</code>.
               </p>
             </div>
 
@@ -260,11 +302,14 @@
               id="panneau-agents"
               aria-labelledby="onglet-agents"
             >
-              <h3 class="panneau__titre">Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode…</h3>
+              <h3 class="panneau__titre">
+                Codex, Antigravity (ex-Gemini CLI), Cursor, GitHub Copilot, OpenCode…
+              </h3>
               <p>
                 Une commande installe chaque skill une seule fois, dans
-                <code>~/.agents/skills</code>&nbsp;: Codex, Gemini CLI, GitHub Copilot, Cursor et
-                OpenCode lisent ce dossier. Claude Code et Windsurf y sont reliés par un lien.
+                <code>~/.agents/skills</code>&nbsp;: Codex, Antigravity (ex-Gemini CLI), GitHub
+                Copilot, Cursor et OpenCode lisent ce dossier. Claude Code et Devin Desktop
+                (ex-Windsurf) y sont reliés par un lien.
               </p>
               <p>Windows (PowerShell)&nbsp;:</p>
               <div class="commande">
@@ -300,7 +345,8 @@
                 (certains skills, dont ceux marqués « Sur demande »),
                 <code>SKILLS_ACTION=desinstaller</code> (tout retirer, sauvegardes restaurées). Un
                 skill personnel du même nom est sauvegardé, jamais écrasé. Avec Node.js,
-                <code>npx skills add gharel/skills -g</code> fonctionne aussi.
+                <code>npx skills add gharel/skills -g</code> fonctionne aussi, mais sans la
+                charte&nbsp;: sur un poste qui ne l’a pas, les skills Skazy s’y arrêtent.
               </p>
             </div>
 
@@ -365,9 +411,16 @@
           <a href="documentation.html">Documentation</a> ·
           <a href="https://github.com/gharel/skills">github.com/gharel/skills</a>
         </p>
-        <p>
-          Mis à jour le
-          <!-- @date -->
+        <p class="pied__version">
+          <span>
+            Version
+            <!-- @version -->
+            · Mis à jour le
+            <!-- @date -->
+          </span>
+          <button type="button" class="bouton bouton--secondaire" id="bouton-notes" hidden>
+            Notes de version
+          </button>
         </p>
       </div>
     </footer>

@@ -397,6 +397,8 @@ button {
   height: 52px;
 }
 .carte__titre {
+  margin: 0;
+  line-height: 1.25;
   font-size: var(--texte-md);
   font-weight: 800;
 }
@@ -537,7 +539,10 @@ button {
 .commande code {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.insecable {
+  white-space: nowrap;
 }
 .copier {
   flex: none;
@@ -783,6 +788,26 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Version du site et notes de version, dans le pied. */
+.pied__version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+}
+.pied .bouton {
+  min-height: 44px;
+  padding: var(--e-1) var(--e-4);
+  font-size: var(--texte-sm);
+}
+:root {
+  --notes-fond: var(--surface);
+  --notes-texte: var(--texte);
+  --notes-discret: var(--texte-doux);
+  --notes-trait: var(--bord);
+  --notes-accent: var(--primaire-texte);
+}
+
 @media (max-width: 640px) {
   .bandeau__interieur,
   .heros__interieur,
@@ -826,8 +851,66 @@ button {
     --scene-doux: var(--texte-doux);
     --scene-accent: var(--primaire-texte);
   }
+  /* « Copier » passe sous la commande, qui prend toute la largeur. */
   .commande {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .commande code {
+    flex: none;
+    font-size: 0.875rem;
+  }
+  .commande .copier {
+    align-self: flex-end;
+  }
+  /* Chaque ligne d'un tableau devient une fiche : nom de la colonne, puis valeur. */
+  .tableau {
+    overflow: visible;
+    border: 0;
+  }
+  .tableau table,
+  .tableau tbody,
+  .tableau tr,
+  .tableau td {
+    display: block;
+  }
+  .tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tableau tr {
+    padding: var(--e-2) 0;
+    border: 1px solid var(--bord);
+    border-radius: var(--rayon-lg);
+  }
+  .tableau tr + tr {
+    margin-top: var(--e-3);
+  }
+  .tableau td,
+  .tableau tbody tr:last-child td {
+    padding: var(--e-1) var(--e-3);
+    border: 0;
+    overflow-wrap: break-word;
+  }
+  .tableau td::before {
+    content: attr(data-colonne);
+    display: block;
+    color: var(--texte-doux);
+    font-size: var(--texte-xs);
+    font-weight: 700;
+  }
+}
+/* Zoom d’affichage (320 px) : les longues commandes PowerShell tiennent sans être coupées. */
+@media (max-width: 359px) {
+  .commande {
+    padding-inline: var(--e-3);
+  }
+  .commande code {
+    font-size: 0.75rem;
   }
 }
 /* Très petits écrans : le lien GitHub du bandeau laisse sa place (il reste dans le pied). */

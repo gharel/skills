@@ -2,7 +2,15 @@
  * Catalogue des skills : onglets d'installation, boutons « Copier » et repérage des nouvelles
  * versions depuis la dernière visite (versions vues gardées dans le navigateur).
  */
+import { ouvrirNotes } from './notes.js';
+import { NOTES } from './notes-version.js';
+
 const CLE_VERSIONS = 'skazy-skills:versions';
+
+// ── Notes de version (bouton du pied de page) ──
+const boutonNotes = document.getElementById('bouton-notes');
+boutonNotes.hidden = false;
+boutonNotes.addEventListener('click', () => ouvrirNotes('Skills IA', NOTES));
 
 // ── Onglets d'installation (sans JavaScript, tous les panneaux restent visibles) ──
 for (const bloc of document.querySelectorAll('[data-onglets]')) {

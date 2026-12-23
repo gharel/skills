@@ -2,9 +2,9 @@
 #
 #   irm https://gharel.github.io/skills/installer.ps1 | iex
 #
-# Une seule copie de chaque skill, dans ~/.agents/skills : Codex, Gemini CLI, GitHub Copilot, Cursor et
-# OpenCode lisent ce dossier. Claude Code et Windsurf reçoivent une jonction par skill vers cette copie
-# (Claude Code n'en reçoit pas si le plugin gharel-skills est installé). Le manifeste
+# Une seule copie de chaque skill, dans ~/.agents/skills : Codex, Antigravity, GitHub Copilot, Cursor et
+# OpenCode lisent ce dossier. Claude Code et Devin Desktop reçoivent une jonction par skill vers cette copie
+# (Claude Code n'en reçoit pas pour les skills d'un plugin gharel-skills installé). Le manifeste
 # ~/.agents/.gharel-skills/manifeste.tsv retient ce que le script a installé : il ne remplace ou ne
 # supprime que ces dossiers, et sauvegarde un skill personnel du même nom. Les fichiers viennent du site
 # publié, après les contrôles de la CI. Relancez la commande pour mettre à jour.
@@ -63,12 +63,14 @@
   $assistants = @(
     @{ Nom = 'Claude Code'; Signe = '.claude'; Lien = '.claude/skills' },
     @{ Nom = 'Codex'; Signe = '.codex'; Lien = '' },
-    @{ Nom = 'Gemini CLI'; Signe = '.gemini'; Lien = '' },
+    @{ Nom = 'Antigravity (ex-Gemini CLI)'; Signe = '.gemini'; Lien = '' },
     @{ Nom = 'GitHub Copilot'; Signe = '.copilot'; Lien = '' },
     @{ Nom = 'Cursor'; Signe = '.cursor'; Lien = '' },
     @{ Nom = 'OpenCode'; Signe = '.config/opencode'; Lien = '' },
-    @{ Nom = 'Windsurf'; Signe = '.codeium/windsurf'; Lien = '.codeium/windsurf/skills' }
+    @{ Nom = 'Devin Desktop (ex-Windsurf)'; Signe = '.codeium/windsurf'; Lien = '.codeium/windsurf/skills' }
   )
+  # Plugin Claude Code de chaque catégorie : ses skills sont déjà fournis à Claude Code.
+  $pluginsCategories = @{ pro = 'skazy-formation'; unc = 'unc'; perso = 'perso' }
   # Copies laissées par les anciennes versions de l'installeur : en double avec ~/.agents/skills.
   $anciennesCibles = @('.gemini/skills', '.cursor/skills', '.copilot/skills', '.config/opencode/skills')
 
@@ -234,15 +236,18 @@
 
     # ── Jonctions pour les assistants qui ne lisent pas ~/.agents/skills ──
     $fichierPlugins = Chemin $accueil '.claude' 'plugins' 'installed_plugins.json'
-    $plugin = (Test-Path -LiteralPath $fichierPlugins) -and
-      [bool](Select-String -LiteralPath $fichierPlugins -SimpleMatch '@gharel-skills"' -Quiet)
+    $categoriesPlugin = @($pluginsCategories.Keys | Where-Object {
+        (Test-Path -LiteralPath $fichierPlugins) -and
+        [bool](Select-String -LiteralPath $fichierPlugins -SimpleMatch ('"' + $pluginsCategories[$_] + '@gharel-skills"') -Quiet)
+      })
     $cibles = @()
     if (-not $env:SKILLS_DOSSIER) {
       foreach ($as in $assistants) {
         if (-not $as.Lien) { continue }
         if (-not (Test-Path -LiteralPath (Chemin $accueil ($as.Signe -split '/')))) { continue }
-        if ($as.Nom -eq 'Claude Code' -and $plugin) { continue }
-        $cibles += , @{ Nom = $as.Nom; Dossier = (Chemin $accueil ($as.Lien -split '/')) }
+        $aLier = @($voulus | Where-Object { $as.Nom -ne 'Claude Code' -or $categoriesPlugin -notcontains $_.Categorie })
+        if (-not $aLier.Count) { continue }
+        $cibles += , @{ Nom = $as.Nom; Dossier = (Chemin $accueil ($as.Lien -split '/')); Skills = $aLier }
       }
     }
     foreach ($l in $ancien.liens) {
@@ -255,7 +260,7 @@
     foreach ($cible in $cibles) {
       New-Item -ItemType Directory -Force -Path $cible.Dossier | Out-Null
       $copies = 0
-      foreach ($s in $voulus) {
+      foreach ($s in $cible.Skills) {
         $lien = Chemin $cible.Dossier $s.Nom
         if (Existe $lien) {
           if ((EstLien $lien) -or (ANous $lien $connus)) { Supprimer $lien } else { Sauvegarder $lien }
@@ -278,9 +283,10 @@
     $nettoyes = 0
     if (-not $env:SKILLS_DOSSIER) {
       $dossiers = @($anciennesCibles)
-      if ($plugin) { $dossiers += '.claude/skills' }
+      if ($categoriesPlugin.Count) { $dossiers += '.claude/skills' }
       foreach ($rel in $dossiers) {
         foreach ($s in $catalogue) {
+          if ($rel -eq '.claude/skills' -and $categoriesPlugin -notcontains $s.Categorie) { continue }
           $p = Chemin $accueil ($rel -split '/') $s.Nom
           if ((Existe $p) -and -not (EstLien $p) -and (ANous $p @())) { Supprimer $p; $nettoyes++ }
         }
@@ -315,10 +321,13 @@
         ForEach-Object { $_.Nom })
     if (-not $env:SKILLS_DOSSIER) {
       if ($lecteurs.Count) { Dire ("  Lu par : " + ($lecteurs -join ', ') + '.') }
-      else { Dire '  Lu par Codex, Gemini CLI, GitHub Copilot, Cursor et OpenCode.' }
+      else { Dire '  Lu par Codex, Antigravity (ex-Gemini CLI), GitHub Copilot, Cursor et OpenCode.' }
     }
     foreach ($ligne in $lignesLiens) { Dire $ligne }
-    if ($plugin) { Dire "  Claude Code : plugin gharel-skills install${e}, mis ${a} jour par /plugin marketplace update gharel-skills." }
+    if ($categoriesPlugin.Count) {
+      $noms = @($categoriesPlugin | ForEach-Object { $pluginsCategories[$_] } | Sort-Object) -join ', '
+      Dire "  Claude Code : plugin $noms de gharel-skills, mis ${a} jour par /plugin marketplace update gharel-skills."
+    }
     if ($nettoyes) { Dire "  $nettoyes ancienne(s) copie(s) en double retir${e}e(s)." }
     $lxss = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
     if ($windows -and -not $env:SKILLS_DEPUIS_WSL -and -not $env:SKILLS_DOSSIER -and (Test-Path $lxss) -and

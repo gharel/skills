@@ -5,6 +5,9 @@ sorties/
 playwright-report/
 test-results/
 design-skazy/
+# Copies de perso/socle, à ne pas reformater
+site/assets/js/notes.js
+site/assets/css/notes.css
 package-lock.json
 *.py
 skills/**/assets/

@@ -318,6 +318,41 @@ await writeFile(
 );
 
 // ── 5. Catalogue dans index.html ─────────────────────────
+/** Sur téléphone, chaque ligne d’un tableau devient une fiche : ses cases portent le nom de colonne. */
+function etiqueterTableaux(html) {
+  return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+    const colonnes = [...table.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(([, t]) => t.trim());
+    return table.replace(/<tr>[\s\S]*?<\/tr>/g, (ligne) => {
+      let i = 0;
+      return ligne.replace(/<td>/g, () => `<td data-colonne="${colonnes[i++]}">`);
+    });
+  });
+}
+
+/**
+ * Une commande ne passe à la ligne qu’après un « / » ou un espace : chaque morceau est insécable.
+ * Le texte copié ne change pas.
+ */
+function couperCommandes(html) {
+  return html.replace(
+    /(<div class="commande">\s*<code\s*>)([\s\S]*?)(<\/code)/g,
+    (_, debut, texte, fin) =>
+      debut +
+      texte
+        .split(/(\s+)/)
+        .map((mot) =>
+          mot.trim()
+            ? mot
+                .split(/(?<=[^\s/]\/+)(?!\/)/)
+                .map((morceau) => `<span class="insecable">${morceau}</span>`)
+                .join('<wbr />')
+            : mot,
+        )
+        .join('') +
+      fin,
+  );
+}
+
 /**
  * Règle de sécurité (CSP) de la page : fichiers du site seulement, et le petit script du thème, reconnu
  * par son empreinte. L'empreinte se calcule sur le texte en LF, comme le navigateur.
@@ -409,7 +444,13 @@ const FAMILLES = ['', 'une famille', 'deux familles', 'trois familles'];
 // « Skazy Formation · UNC » : le nom usuel de chaque catégorie affichée.
 const surtitre = visibles.map((c) => (c.id === 'pro' ? c.sousTitre : c.titre)).join(' · ');
 const chapo = `${nombre} skill${nombre > 1 ? 's' : ''} pour l’instant, rangés en ${FAMILLES[visibles.length]}. Chaque carte donne le skill complet (.zip, pour Claude et ChatGPT) et sa version en un seul fichier (.md, pour les autres assistants).`;
-const page = avecCsp(await readFile(join(SITE, 'index.html'), 'utf8'))
+const { version } = JSON.parse(await readFile(join(RACINE, 'package.json'), 'utf8'));
+const lirePage = async (nom) =>
+  couperCommandes(etiqueterTableaux(avecCsp(await readFile(join(SITE, nom), 'utf8')))).replace(
+    '<!-- @version -->',
+    version,
+  );
+const page = (await lirePage('index.html'))
   .replace('<!-- @surtitre -->', echapper(surtitre))
   .replace('<!-- @icones -->', sprite)
   .replace('<!-- @catalogue -->', catalogue)
@@ -417,7 +458,7 @@ const page = avecCsp(await readFile(join(SITE, 'index.html'), 'utf8'))
   .replace('<!-- @date -->', dateFr(aujourdhui));
 await writeFile(join(SITE, 'index.html'), page);
 // Documentation : même sprite d'icônes et même date que le catalogue.
-const documentation = avecCsp(await readFile(join(SITE, 'documentation.html'), 'utf8'))
+const documentation = (await lirePage('documentation.html'))
   .replace('<!-- @icones -->', sprite)
   .replace('<!-- @date -->', dateFr(aujourdhui));
 await writeFile(join(SITE, 'documentation.html'), documentation);

@@ -191,5 +191,21 @@ for (const installeur of INSTALLEURS) {
       assert.deepEqual(await readdir(claude()), ['notation-etudiants']);
       assert.equal(await readFile(claude('notation-etudiants', 'SKILL.md'), 'utf8'), 'perso');
     });
+
+    it('avec le plugin d’une catégorie, ne relie à Claude Code que les autres catégories', async () => {
+      await rm(accueil, { recursive: true, force: true });
+      accueil = await mkdtemp(join(tmpdir(), 'installeur-'));
+      await mkdir(join(accueil, '.claude', 'plugins'), { recursive: true });
+      await writeFile(
+        join(accueil, '.claude', 'plugins', 'installed_plugins.json'),
+        JSON.stringify({ version: 2, plugins: { 'unc@gharel-skills': [] } }),
+      );
+      const sortie = await lancer();
+      for (const nom of SKILLS.filter((n) => n.startsWith('skazy-')))
+        assert.ok(await estLien(claude(nom)), `${nom} : lien attendu`);
+      assert.ok(!existsSync(claude('notation-etudiants')), 'déjà fourni par le plugin unc');
+      assert.ok(existsSync(agents('skills', 'notation-etudiants', 'SKILL.md')));
+      assert.match(sortie, /plugin unc/);
+    });
   });
 }

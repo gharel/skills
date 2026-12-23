@@ -6,7 +6,7 @@
     <title>Documentation · Skills IA</title>
     <meta
       name="description"
-      content="Installer, mettre à jour et utiliser les skills IA de Skazy Formation : Claude, ChatGPT, Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode, sous Windows, macOS, Linux et WSL."
+      content="Installer, mettre à jour et utiliser les skills IA de Skazy Formation : Claude, ChatGPT, Claude Code, Codex, Antigravity, Copilot, Cursor, OpenCode, sous Windows, macOS, Linux et WSL."
     />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
@@ -23,6 +23,7 @@
     />
     <link rel="stylesheet" href="assets/css/charte.css" />
     <link rel="stylesheet" href="assets/css/skills.css" />
+    <link rel="stylesheet" href="assets/css/notes.css" />
     <script>
       // Thème commun aux outils Skazy Formation, appliqué avant l'affichage.
       try {
@@ -147,7 +148,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Claude.ai, Claude Desktop</td>
+                    <td>Claude.ai, Claude Desktop, Cowork</td>
                     <td>
                       <a href="#claude-chatgpt">Importer le <code>.zip</code></a>
                     </td>
@@ -156,18 +157,21 @@
                   <tr>
                     <td>ChatGPT</td>
                     <td>
-                      <a href="#claude-chatgpt">Importer le <code>.zip</code></a
-                      >, ou un GPT avec la version un fichier
+                      <a href="#claude-chatgpt">Importer le <code>.zip</code></a> (comptes Business,
+                      Enterprise, Healthcare, Edu), sinon un projet
                     </td>
                     <td>Réimporter</td>
                   </tr>
                   <tr>
-                    <td>Claude Code, Cowork</td>
-                    <td><a href="#claude-code">Plugin de la place de marché</a></td>
-                    <td>Automatique</td>
+                    <td>Claude Code</td>
+                    <td><a href="#claude-code">Une commande, ou un plugin pour UNC</a></td>
+                    <td>Relancer la commande&nbsp;; automatique pour un plugin</td>
                   </tr>
                   <tr>
-                    <td>Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode, Windsurf</td>
+                    <td>
+                      Codex, Antigravity (ex-Gemini CLI), GitHub Copilot, Cursor, OpenCode, Devin
+                      Desktop (ex-Windsurf)
+                    </td>
                     <td><a href="#ligne-de-commande">Une commande</a></td>
                     <td>Relancer la commande, ou chaque jour automatiquement</td>
                   </tr>
@@ -190,25 +194,43 @@
                 <strong>Télécharger le skill</strong> pour obtenir son fichier <code>.zip</code>.
               </li>
               <li>
-                Dans Claude, ouvrez <strong>Paramètres &gt; Capacités</strong>. Vérifiez que
-                l’exécution de code est activée&nbsp;: les skills en ont besoin pour produire les
-                fichiers.
+                Dans Claude, ouvrez <strong>Paramètres &gt; Capacités</strong> et activez
+                «&nbsp;Exécution de code et création de fichiers&nbsp;» (ou «&nbsp;Créer et modifier
+                des fichiers&nbsp;», selon l’affichage)&nbsp;: les skills en ont besoin pour
+                produire les fichiers.
               </li>
               <li>
-                Section <strong>Skills</strong>, choisissez <strong>Importer un skill</strong>, puis
-                le fichier <code>.zip</code>. Activez le skill.
+                Cliquez sur <strong>Plugins</strong> dans la barre latérale, puis
+                <strong>Ajouter &gt; Télécharger un plugin</strong>, et envoyez le fichier
+                <code>.zip</code>. Si votre barre latérale affiche encore
+                «&nbsp;Personnaliser&nbsp;», ouvrez <strong>Personnaliser &gt; Compétences</strong>,
+                puis le bouton «&nbsp;+&nbsp;», <strong>+ Créer une compétence</strong> et
+                <strong>Télécharger une compétence</strong>.
               </li>
+              <li>Vérifiez que le skill est activé.</li>
             </ol>
             <p>
-              Pour une nouvelle version, supprimez l’ancienne puis importez le nouveau
-              <code>.zip</code>. Désactivez les anciens skills <code>plan-creator</code>,
-              <code>support-creator</code> et <code>qcm-creator</code>&nbsp;: les skills Skazy
-              Formation les remplacent.
+              Offres Team et Enterprise&nbsp;: ces réglages dépendent de votre administrateur
+              (Paramètres de l’organisation &gt; Plugins et compétences). Pour une nouvelle version,
+              supprimez l’ancienne dans la liste de vos compétences (menu «&nbsp;…&nbsp;»,
+              Supprimer), puis envoyez le nouveau <code>.zip</code>. Désactivez les anciens skills
+              <code>plan-creator</code>, <code>support-creator</code> et
+              <code>qcm-creator</code>&nbsp;: les skills Skazy Formation les remplacent. Étapes
+              reprises de l’<a
+                href="https://support.claude.com/fr/articles/12512180-utiliser-les-skills-dans-claude"
+                >aide de Claude</a
+              >, consultée le 24 décembre 2026.
             </p>
             <h3>ChatGPT</h3>
             <p>
-              Importez le fichier <code>.zip</code> depuis la gestion des skills de votre compte.
-              Sans les Skills, passez par un projet&nbsp;:
+              Avec un compte Business, Enterprise, Healthcare ou Edu&nbsp;: dans la barre latérale,
+              ouvrez <strong>Plugins</strong>, onglet <strong>Compétences</strong>, puis
+              <strong>Ajouter &gt; Importer depuis votre ordinateur</strong>, et choisissez le
+              fichier <code>.zip</code>. Les réglages de l’espace de travail peuvent le limiter (<a
+                href="https://help.openai.com/fr-fr/articles/20001066-skills-in-chatgpt"
+                >aide de ChatGPT</a
+              >, consultée le 24 décembre 2026). Avec les autres comptes, passez par un
+              projet&nbsp;:
             </p>
             <ol class="etapes">
               <li>
@@ -225,30 +247,52 @@
 
           <section class="doc__section" id="claude-code" aria-labelledby="titre-claude-code">
             <h2 class="section__titre" id="titre-claude-code">Claude Code</h2>
+            <h3>Skills Skazy Formation&nbsp;: la commande</h3>
+            <p>
+              Installez-les par la <a href="#ligne-de-commande">commande</a>, qui embarque la
+              charte. Windows (PowerShell)&nbsp;:
+            </p>
+            <div class="commande">
+              <code>irm https://gharel.github.io/skills/installer.ps1 | iex</code>
+              <button type="button" class="copier" data-copier>Copier</button>
+            </div>
+            <p>macOS, Linux et WSL&nbsp;:</p>
+            <div class="commande">
+              <code>curl -fsSL https://gharel.github.io/skills/installer.sh | sh</code>
+              <button type="button" class="copier" data-copier>Copier</button>
+            </div>
+            <h3>Skills UNC, ou poste qui a la charte&nbsp;: le plugin</h3>
             <p>Ajoutez le dépôt comme place de marché, une seule fois&nbsp;:</p>
             <div class="commande">
               <code>/plugin marketplace add gharel/skills</code>
               <button type="button" class="copier" data-copier>Copier</button>
             </div>
-            <p>Puis installez les catégories qui vous servent&nbsp;:</p>
-            <div class="commande">
-              <code>/plugin install skazy-formation@gharel-skills</code>
-              <button type="button" class="copier" data-copier>Copier</button>
-            </div>
+            <p>
+              Puis installez les catégories qui vous servent (<code>skazy-formation</code> seulement
+              si le poste a la charte, le dépôt design-skazy)&nbsp;:
+            </p>
             <div class="commande">
               <code>/plugin install unc@gharel-skills</code>
               <button type="button" class="copier" data-copier>Copier</button>
             </div>
+            <div class="commande">
+              <code>/plugin install skazy-formation@gharel-skills</code>
+              <button type="button" class="copier" data-copier>Copier</button>
+            </div>
             <p>
-              Pour les mises à jour, ouvrez <code>/plugin</code>, onglet
+              Pour les mises à jour d’un plugin, ouvrez <code>/plugin</code>, onglet
               <strong>Marketplaces</strong>, et activez la mise à jour automatique de
               <code>gharel-skills</code>. À défaut&nbsp;:
-              <code>/plugin marketplace update gharel-skills</code>. Les mêmes plugins servent dans
-              Cowork.
+              <code>/plugin marketplace update gharel-skills</code>. Le plugin UNC sert aussi dans
+              Cowork&nbsp;; pour les skills Skazy, importez-y le <code>.zip</code>, comme dans
+              <a href="#claude-chatgpt">Claude</a>.
             </p>
             <p class="note">
-              Avec le plugin installé, la <a href="#ligne-de-commande">commande</a> ne pose aucun
-              lien pour Claude Code&nbsp;: les skills n’apparaissent pas deux fois.
+              Sans la charte, les skills Skazy installés par le plugin s’arrêtent sur «&nbsp;Charte
+              Skazy Formation introuvable&nbsp;»&nbsp;: retirez-le (<code
+                >/plugin uninstall skazy-formation@gharel-skills</code
+              >), puis lancez la commande. Elle ne relie pas à Claude Code les skills d’un plugin
+              déjà installé&nbsp;: aucun n’apparaît deux fois.
             </p>
           </section>
 
@@ -261,9 +305,9 @@
               Assistants en ligne de commande
             </h2>
             <p>
-              Une commande installe tous les skills pour Codex, Gemini CLI, GitHub Copilot, Cursor,
-              OpenCode, Windsurf et Claude Code. Elle ne demande ni Node.js ni droits
-              administrateur.
+              Une commande installe tous les skills pour Codex, Antigravity (ex-Gemini CLI), GitHub
+              Copilot, Cursor, OpenCode, Devin Desktop (ex-Windsurf) et Claude Code. Elle ne demande
+              ni Node.js ni droits administrateur.
             </p>
             <h3>Windows</h3>
             <p>Dans PowerShell (5.1, fourni avec Windows, ou 7)&nbsp;:</p>
@@ -357,7 +401,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode</td>
+                    <td>Codex, Antigravity (ex-Gemini CLI), GitHub Copilot, Cursor, OpenCode</td>
                     <td>
                       <code>~/.agents/<wbr />skills</code>
                     </td>
@@ -369,11 +413,12 @@
                       <code>~/.claude/<wbr />skills</code>
                     </td>
                     <td>
-                      Un lien par skill (une jonction sous Windows), sauf si le plugin est installé.
+                      Un lien par skill (une jonction sous Windows), sauf pour les skills d’un
+                      plugin installé.
                     </td>
                   </tr>
                   <tr>
-                    <td>Windsurf</td>
+                    <td>Devin Desktop (ex-Windsurf)</td>
                     <td>
                       <code>~/.codeium/<wbr />windsurf/<wbr />skills</code>
                     </td>
@@ -553,10 +598,11 @@
             </p>
             <h3>Claude Code, Claude.ai et ChatGPT</h3>
             <p>
-              Claude Code suit la place de marché (voir <a href="#claude-code">Claude Code</a>).
-              Pour Claude.ai et ChatGPT, réimportez le <code>.zip</code>. Le catalogue signale par
-              un badge <span class="badge badge--nouveau">Nouvelle version</span> les skills changés
-              depuis votre dernière visite, et le
+              Dans Claude Code, la commande met à jour les skills qu’elle a posés, et un plugin suit
+              la place de marché (voir <a href="#claude-code">Claude Code</a>). Pour Claude.ai et
+              ChatGPT, réimportez le <code>.zip</code>. Le catalogue signale par un badge
+              <span class="badge badge--nouveau">Nouvelle version</span> les skills changés depuis
+              votre dernière visite, et le
               <a href="https://github.com/gharel/skills/blob/main/CHANGELOG.md"
                 >journal des versions</a
               >
@@ -582,9 +628,10 @@
             </div>
             <p>
               La commande retire les skills, les liens, le manifeste et la tâche planifiée, puis
-              remet en place vos skills sauvegardés. Dans Claude Code&nbsp;:
-              <code>/plugin uninstall skazy-formation@gharel-skills</code>. Dans Claude.ai ou
-              ChatGPT, supprimez le skill depuis les paramètres.
+              remet en place vos skills sauvegardés. Pour un plugin de Claude Code&nbsp;:
+              <code>/plugin uninstall skazy-formation@gharel-skills</code> (ou
+              <code>unc@gharel-skills</code>). Dans Claude.ai ou ChatGPT, supprimez le skill depuis
+              la liste de vos compétences.
             </p>
           </section>
 
@@ -739,8 +786,8 @@
               <details>
                 <summary>Le skill apparaît deux fois dans Claude Code</summary>
                 <p>
-                  Le plugin et une copie coexistent. Relancez la commande&nbsp;: quand le plugin est
-                  installé, elle retire ses liens et les anciennes copies de
+                  Un plugin et une copie coexistent. Relancez la commande&nbsp;: pour les skills
+                  d’un plugin installé, elle retire ses liens et les anciennes copies de
                   <code>~/.claude/skills</code>. Dans Claude.ai, désactivez les anciens skills
                   <code>plan-creator</code>, <code>support-creator</code> et
                   <code>qcm-creator</code>.
@@ -759,7 +806,9 @@
                   <code>irm … | iex</code> ne dépend pas de la stratégie d’exécution des scripts. Si
                   votre poste est géré par une organisation qui bloque PowerShell, demandez à votre
                   service informatique, ou installez avec Node.js&nbsp;:
-                  <code>npx skills add gharel/skills -g</code>.
+                  <code>npx skills add gharel/skills -g</code>. Cette voie n’apporte pas la
+                  charte&nbsp;: sur un poste qui ne l’a pas, les skills Skazy s’y arrêtent (importez
+                  alors le <code>.zip</code>).
                 </p>
               </details>
               <details>
@@ -799,9 +848,16 @@
           <strong>Skills IA</strong> · Guillaume Harel, Skazy Formation ·
           <a href="https://github.com/gharel/skills">github.com/gharel/skills</a>
         </p>
-        <p>
-          Mis à jour le
-          <!-- @date -->
+        <p class="pied__version">
+          <span>
+            Version
+            <!-- @version -->
+            · Mis à jour le
+            <!-- @date -->
+          </span>
+          <button type="button" class="bouton bouton--secondaire" id="bouton-notes" hidden>
+            Notes de version
+          </button>
         </p>
       </div>
     </footer>

@@ -13,6 +13,8 @@ export default [
       // Clone de design-skazy par la CI.
       'design-skazy/',
       'skills/**/assets/',
+      // Copie de perso/socle, à ne pas modifier.
+      'site/assets/js/notes.js',
     ],
   },
   js.configs.recommended,

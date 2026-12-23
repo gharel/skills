@@ -4,7 +4,7 @@ Consignes pour les agents de code (Claude Code, Codex, Copilot, Cursor…) et po
 
 ## Le projet
 
-Ce dépôt réunit des **skills IA génériques** au format ouvert [Agent Skills](https://agentskills.io) : un dossier avec un `SKILL.md`, des références, des modèles et des scripts. Ils fonctionnent dans ChatGPT, Claude, Codex, Gemini CLI, Cursor, Copilot et les autres assistants qui exécutent du Python.
+Ce dépôt réunit des **skills IA génériques** au format ouvert [Agent Skills](https://agentskills.io) : un dossier avec un `SKILL.md`, des références, des modèles et des scripts. Ils fonctionnent dans ChatGPT, Claude, Codex, Antigravity, Cursor, Copilot et les autres assistants qui exécutent du Python.
 
 Le site https://gharel.github.io/skills/ présente le catalogue. On y trouve aussi les téléchargements et les instructions d'installation.
 
@@ -105,10 +105,12 @@ Contrôle visuel des rendus :
 - Tout changement dans le dossier d'un skill, y compris une nouvelle copie du code commun (`charte.py`, icônes, alignement), exige de **monter `metadata.version`** (semver) et d'ajouter une ligne dans `CHANGELOG.md`. `npm run check` le vérifie en comparant avec `HEAD`, ou avec `BASE` en CI.
 - Comment chaque installation se met à jour :
   - **Claude Code** : mise à jour automatique de la place de marché, ou `/plugin marketplace update gharel-skills` ;
-  - **CLI** (Codex, Gemini CLI, Copilot, Cursor, OpenCode, Windsurf) : relancer `installer.ps1` / `installer.sh`, ou les lancer une fois avec `SKILLS_AUTO=1` (tâche quotidienne) ; `npx skills update -g` avec Node.js ;
+  - **CLI** (Codex, Antigravity, Copilot, Cursor, OpenCode, Devin Desktop) : relancer `installer.ps1` / `installer.sh`, ou les lancer une fois avec `SKILLS_AUTO=1` (tâche quotidienne) ; `npx skills update -g` avec Node.js ;
   - **Claude.ai et ChatGPT** : réimporter le `.zip`.
+- **Version du site** (`package.json`, affichée en pied de page) : à chaque nouveauté visible publiée, la monter (semver) et ajouter son entrée en tête de `site/assets/js/notes-version.js` (écrite pour l'utilisateur) ; un test vérifie que les deux concordent. `notes.js` et `notes.css` sont des copies de `perso/socle`, à ne pas modifier.
+- Dans Claude Code, conseiller l'installeur pour les skills Skazy : un plugin prend les fichiers du dépôt, sans la charte.
 - Le catalogue signale à chaque visiteur les skills dont la version a changé depuis sa dernière visite.
-- Les installeurs (inspirés de [SkillCrew](https://skillcrew.yoandev.co)) lisent le site publié, jamais la branche : `skills.tsv` (versions, statuts), puis le `.zip` des skills changés. Une copie par skill dans `~/.agents/skills`, un lien (jonction sous Windows) pour Claude Code et Windsurf, un manifeste dans `~/.agents/.gharel-skills/`. Les deux scripts gardent le même algorithme et la même table d'assistants (contrôlé par `npm test`).
+- Les installeurs (inspirés de [SkillCrew](https://skillcrew.yoandev.co)) lisent le site publié, jamais la branche : `skills.tsv` (versions, statuts), puis le `.zip` des skills changés. Une copie par skill dans `~/.agents/skills`, un lien (jonction sous Windows) pour Claude Code et Devin Desktop (pas pour les skills d'un plugin Claude Code installé), un manifeste dans `~/.agents/.gharel-skills/`. Les deux scripts gardent le même algorithme et la même table d'assistants (contrôlé par `npm test`).
 
 ## Règles
 

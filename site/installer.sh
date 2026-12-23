@@ -3,9 +3,9 @@
 #
 #   curl -fsSL https://gharel.github.io/skills/installer.sh | sh
 #
-# Une seule copie de chaque skill, dans ~/.agents/skills : Codex, Gemini CLI, GitHub Copilot, Cursor et
-# OpenCode lisent ce dossier. Claude Code et Windsurf reçoivent un lien par skill vers cette copie
-# (Claude Code n'en reçoit pas si le plugin gharel-skills est installé). Le manifeste
+# Une seule copie de chaque skill, dans ~/.agents/skills : Codex, Antigravity, GitHub Copilot, Cursor et
+# OpenCode lisent ce dossier. Claude Code et Devin Desktop reçoivent un lien par skill vers cette copie
+# (Claude Code n'en reçoit pas pour les skills d'un plugin gharel-skills installé). Le manifeste
 # ~/.agents/.gharel-skills/manifeste.tsv retient ce que le script a installé : il ne remplace ou ne
 # supprime que ces dossiers, et sauvegarde un skill personnel du même nom. Les fichiers viennent du site
 # publié, après les contrôles de la CI. Relancez la commande pour mettre à jour.
@@ -52,15 +52,18 @@ if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft-standard|microsoft@micr
   WSL=1
 fi
 
+# Plugin Claude Code de chaque catégorie (catégorie:plugin) : ses skills sont déjà fournis à Claude Code.
+PLUGINS_CATEGORIES='pro:skazy-formation unc:unc perso:perso'
+
 # Assistants : nom | dossier qui le signale | dossier des skills où poser un lien (vide : il lit
 # ~/.agents/skills).
 ASSISTANTS='Claude Code|.claude|.claude/skills
 Codex|.codex|
-Gemini CLI|.gemini|
+Antigravity (ex-Gemini CLI)|.gemini|
 GitHub Copilot|.copilot|
 Cursor|.cursor|
 OpenCode|.config/opencode|
-Windsurf|.codeium/windsurf|.codeium/windsurf/skills'
+Devin Desktop (ex-Windsurf)|.codeium/windsurf|.codeium/windsurf/skills'
 # Copies laissées par les anciennes versions de l'installeur : en double avec ~/.agents/skills.
 ANCIENNES_CIBLES='.gemini/skills .cursor/skills .copilot/skills .config/opencode/skills'
 
@@ -365,11 +368,21 @@ for nom in $anciens; do
 done
 
 # ── Liens pour les assistants qui ne lisent pas ~/.agents/skills ──
-PLUGIN=''
-if [ -f "$ACCUEIL/.claude/plugins/installed_plugins.json" ] &&
-  grep -qF '@gharel-skills"' "$ACCUEIL/.claude/plugins/installed_plugins.json"; then
-  PLUGIN=1
-fi
+PLUGINS=''
+CATEGORIES_PLUGIN=''
+for paire in $PLUGINS_CATEGORIES; do
+  if grep -qF "\"${paire#*:}@gharel-skills\"" "$ACCUEIL/.claude/plugins/installed_plugins.json" 2>/dev/null; then
+    CATEGORIES_PLUGIN="$CATEGORIES_PLUGIN ${paire%:*}"
+    PLUGINS="$PLUGINS${PLUGINS:+, }${paire#*:}"
+  fi
+done
+# Vrai si le skill $1 est fourni à Claude Code par un plugin installé.
+par_plugin() {
+  case "$CATEGORIES_PLUGIN " in
+  *" $(awk -F "$TAB" -v n="$1" '$1 == n { print $2 }' "$TMP/skills.tsv") "*) return 0 ;;
+  esac
+  return 1
+}
 manifeste lien | cut -f3 | while IFS= read -r lien; do
   if [ -L "$lien" ] || a_nous "$lien"; then supprimer "$lien"; fi
 done
@@ -378,11 +391,16 @@ LIGNES_LIENS=''
 if [ -z "${SKILLS_DOSSIER:-}" ]; then
   while IFS='|' read -r nom_assistant signe relatif; do
     [ -n "$relatif" ] && [ -d "$ACCUEIL/$signe" ] || continue
-    if [ "$nom_assistant" = 'Claude Code' ] && [ -n "$PLUGIN" ]; then continue; fi
+    a_lier=''
+    for nom in $noms_voulus; do
+      if [ "$nom_assistant" = 'Claude Code' ] && par_plugin "$nom"; then continue; fi
+      a_lier="$a_lier $nom"
+    done
+    [ -n "$a_lier" ] || continue
     dossier="$ACCUEIL/$relatif"
     mkdir -p "$dossier"
     forme=liens
-    for nom in $noms_voulus; do
+    for nom in $a_lier; do
       lien="$dossier/$nom"
       if existe "$lien"; then
         if [ -L "$lien" ] || a_nous "$lien"; then supprimer "$lien"; else sauvegarder "$lien"; fi
@@ -403,9 +421,10 @@ fi
 NETTOYES=0
 if [ -z "${SKILLS_DOSSIER:-}" ]; then
   dossiers="$ANCIENNES_CIBLES"
-  [ -z "$PLUGIN" ] || dossiers="$dossiers .claude/skills"
+  [ -z "$PLUGINS" ] || dossiers="$dossiers .claude/skills"
   for relatif in $dossiers; do
     for nom in $(grep -v '^#' "$TMP/skills.tsv" | cut -f1); do
+      if [ "$relatif" = .claude/skills ] && ! par_plugin "$nom"; then continue; fi
       p="$ACCUEIL/$relatif/$nom"
       if [ -d "$p" ] && [ ! -L "$p" ] && [ -f "$p/SKILL.md" ] && grep -qF "$MARQUE" "$p/SKILL.md"; then
         supprimer "$p"
@@ -472,11 +491,11 @@ FIN
   if [ -n "$lecteurs" ]; then
     dire "  Lu par : $lecteurs."
   else
-    dire "  Lu par Codex, Gemini CLI, GitHub Copilot, Cursor et OpenCode."
+    dire "  Lu par Codex, Antigravity (ex-Gemini CLI), GitHub Copilot, Cursor et OpenCode."
   fi
 fi
 [ -z "$LIGNES_LIENS" ] || dire "$(printf '%s' "$LIGNES_LIENS")"
-[ -z "$PLUGIN" ] || dire "  Claude Code : plugin gharel-skills installé, mis à jour par /plugin marketplace update gharel-skills."
+[ -z "$PLUGINS" ] || dire "  Claude Code : plugin $PLUGINS de gharel-skills, mis à jour par /plugin marketplace update gharel-skills."
 [ "$NETTOYES" = 0 ] || dire "  $NETTOYES ancienne(s) copie(s) en double retirée(s)."
 [ "$AUTO" = 1 ] || dire "Relancez cette commande pour mettre à jour, ou ajoutez SKILLS_AUTO=1 pour le faire chaque jour."
 dire "Catalogue : $SITE"

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { controler, lireFrontmatter, listerSkills } from '../outils/skills.mjs';
+import { CATEGORIES, controler, lireFrontmatter, listerSkills } from '../outils/skills.mjs';
+import { NOTES } from '../site/assets/js/notes-version.js';
 
 describe('lireFrontmatter', () => {
   it('lit les clés simples, les guillemets et le bloc metadata', () => {
@@ -29,6 +30,13 @@ describe('skills du dépôt', async () => {
       'skazy-support-formation',
       'skazy-quiz',
     ]);
+  });
+
+  it('la version du site et la dernière entrée des notes de version concordent', () => {
+    const { version } = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    );
+    expect(NOTES[0].version).toBe(version);
   });
 
   it.each(skills.map((s) => [s.nom, s]))(
@@ -70,6 +78,19 @@ describe('controler', () => {
     expect(erreurs.join('\n')).toMatch(/metadata.version/);
     expect(erreurs.join('\n')).toMatch(/metadata.categorie/);
     expect(erreurs.join('\n')).toMatch(/references\/absente.md/);
+  });
+
+  it('refuse une ligne « Version x.y.z » différente de metadata.version', () => {
+    const skill = {
+      ...base,
+      nom: 'essai',
+      description: 'Essai',
+      version: '1.3.1',
+      corps: 'Version 1.3.0. Sources et mises à jour : https://exemple.test/\n',
+      donnees: { name: 'essai', metadata: { categorie: 'pro' } },
+    };
+    expect(controler(skill).join('\n')).toMatch(/Version 1\.3\.0/);
+    expect(controler({ ...skill, version: '1.3.0' }).join('\n')).not.toMatch(/Version/);
   });
 
   it('refuse un en-tête YAML invalide (deux-points sans guillemets)', () => {
@@ -147,6 +168,14 @@ describe('installeurs', () => {
     ].map((m) => m[1]);
     const anciennesSh = sh.match(/^ANCIENNES_CIBLES='([^']+)'/m)[1].split(' ');
     expect(anciennesPs1).toEqual(anciennesSh);
+  });
+
+  it('les deux scripts connaissent le plugin Claude Code de chaque catégorie', () => {
+    const attendu = CATEGORIES.map((c) => `${c.id}:${c.plugin}`).join(' ');
+    expect(sh.match(/^PLUGINS_CATEGORIES='([^']+)'/m)?.[1]).toBe(attendu);
+    const tableau = ps1.match(/\$pluginsCategories = @\{([^}]+)\}/)?.[1] ?? '';
+    const paires = [...tableau.matchAll(/(\w+) = '([^']+)'/g)].map((m) => `${m[1]}:${m[2]}`);
+    expect(paires.join(' ')).toBe(attendu);
   });
 
   it('les deux scripts reconnaissent nos skills à la même marque, présente dans chaque SKILL.md', async () => {

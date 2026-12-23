@@ -5,7 +5,7 @@ Usage :
     python scripts/rendre_support.py support.json [--sortie DOSSIER] [--formats html,pptx] [--verifier]
 
 Le JSON suit references/format-support.md. Le HTML reproduit les 30 mises en page du modèle
-« 4. Support de formation par catégorie » (Skazy Formation Design System, Claude Design) ;
+« 4. Support de formation par catégorie » (design system design-skazy) ;
 le PPTX en reprend la mise en page, avec les notes formateur, pour PowerPoint et Google Slides.
 """
 

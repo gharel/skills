@@ -2,6 +2,22 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-23
+
+### skazy-quiz 1.5.0
+
+- Le lien direct du Quiz Skazy contient les bonnes réponses, que l'application attend pour corriger : il est désormais réservé au formateur. Le fichier s'appelle `quiz-….lien-formateur.txt` (au lieu de `.lien.txt`) et commence par un avertissement, que le script affiche aussi.
+- `SKILL.md` et `references/format-quiz.md` : ne jamais donner ce lien aux participants. Ils vont sur https://gharel.github.io/quiz/ et tapent le code de la partie lancée en direct.
+
+### skazy-plan-formation 1.6.3 et skazy-support-formation 1.7.2
+
+- Commentaires : la charte s'appelle design-skazy partout. Aucun changement de rendu.
+
+### Dépôt
+
+- Site : une catégorie sans skill n'apparaît plus (Perso). Règle de sécurité (CSP) sur les deux pages.
+- Publication : les installeurs sous macOS se testent dans un flux à part, qui ne bloque plus la mise en ligne.
+
 ## 2026-12-21
 
 ### skazy-quiz 1.4.0

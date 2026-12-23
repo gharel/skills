@@ -5,7 +5,7 @@ Usage :
     python scripts/rendre_plan.py plan.json [--sortie DOSSIER] [--formats html,docx] [--verifier]
 
 Le JSON suit references/format-plan.md. Le HTML reproduit le modèle « 3. Plan de formation »
-du Skazy Formation Design System (Claude Design) ; le DOCX en reprend la mise en page avec de vrais
+du design system design-skazy ; le DOCX en reprend la mise en page avec de vrais
 en-têtes et pieds de page (bandeau couleur pleine largeur), lisibles dans Word et Google Docs. Il est
 allégé par docx_google_docs.py (environ 25 Ko) : il s'importe tel quel dans Google Docs.
 """

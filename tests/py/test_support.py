@@ -246,7 +246,7 @@ def test_html_employe_les_classes_du_modele():
     column-count : une seule colonne pour un texte d'un seul paragraphe.
 
     (c) Le CSS propre au skill n'a ni couleur de texte, ni police, ni rayon, sauf pour la barre de navigation,
-    les notes et le composant image-slot du modèle (runtime Claude Design, sans classe exportée : image posée
+    les notes et le composant image-slot du modèle (sans classe exportée : image posée
     et emplacement vide .vide). :root n'y définit que les variables de la catégorie.
     """
     from html.parser import HTMLParser

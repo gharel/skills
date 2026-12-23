@@ -822,7 +822,7 @@ SANS_PIED = {"couverture", "image", "questions"}
 FOND ={"citation": "sf-4f8d48", "notion-cle": "sf-daa442", "image": "sf-e016d1"}
 
 # CSS propre au skill : le deck à l'écran (mise à l'échelle, une slide visible, barre de navigation, notes
-# formateur) et l'impression, que le modèle confie à deck-stage.js (runtime Claude Design). Puis le composant
+# formateur) et l'impression, que le modèle confie à deck-stage.js. Puis le composant
 # image-slot du modèle, runtime lui aussi et sans classe exportée : image posée et emplacement vide (.vide).
 CSS = """
 html,body{height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}

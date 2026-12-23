@@ -16,6 +16,7 @@ import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { zipSync } from 'fflate';
 import {
   RACINE,
@@ -317,6 +318,29 @@ await writeFile(
 );
 
 // ── 5. Catalogue dans index.html ─────────────────────────
+/**
+ * Règle de sécurité (CSP) de la page : fichiers du site seulement, et le petit script du thème, reconnu
+ * par son empreinte. L'empreinte se calcule sur le texte en LF, comme le navigateur.
+ */
+function avecCsp(html) {
+  const empreintes = [
+    ...html.replaceAll('\r\n', '\n').matchAll(/<script>([\s\S]*?)<\/script>/g),
+  ].map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+  const regle = [
+    "default-src 'self'",
+    `script-src 'self' ${empreintes.join(' ')}`,
+    "connect-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+  ].join('; ');
+  const balise = '<meta charset="utf-8" />';
+  return html.replace(
+    balise,
+    `${balise}\n    <meta http-equiv="Content-Security-Policy" content="${regle}" />`,
+  );
+}
+
 function badgeStatut(s) {
   if (s.statut === 'disponible') return '<li class="badge badge--statut">Sur demande</li>';
   if (s.statut === 'deprecie')
@@ -353,19 +377,21 @@ function carte(s) {
 </article>`;
 }
 
-const catalogue = CATEGORIES.map((c) => {
-  const liste = publies.filter((s) => s.categorie === c.id);
-  const cartes = liste.length
-    ? liste.map(carte).join('\n')
-    : `<div class="carte carte--vide"><strong>Bientôt</strong><p>Les skills ${echapper(c.titre)} arrivent.</p></div>`;
-  return `<section class="categorie" aria-labelledby="categorie-${c.id}">
+// Une catégorie sans skill publié n’apparaît nulle part sur la page.
+const visibles = CATEGORIES.filter((c) => publies.some((s) => s.categorie === c.id));
+const catalogue = visibles
+  .map((c) => {
+    const liste = publies.filter((s) => s.categorie === c.id);
+    const cartes = liste.map(carte).join('\n');
+    return `<section class="categorie" aria-labelledby="categorie-${c.id}">
   <div class="categorie__tete"><h3 class="categorie__titre" id="categorie-${c.id}">${echapper(c.titre)}</h3><span class="categorie__sous-titre">${echapper(c.sousTitre)}</span></div>
   <p class="categorie__description">${echapper(c.description)}</p>
   <div class="grille">${cartes}</div>
 </section>`;
-}).join('\n');
+  })
+  .join('\n');
 
-let sprite = '<svg aria-hidden="true" width="0" height="0" style="position: absolute">';
+let sprite = '<svg class="sprite" aria-hidden="true" width="0" height="0">';
 for (const [id, nom] of Object.entries(ICONES_PAGE)) {
   const svg = await readFile(
     join(RACINE, 'node_modules/lucide-static/icons', `${nom}.svg`),
@@ -379,15 +405,19 @@ for (const [id, nom] of Object.entries(ICONES_PAGE)) {
 sprite += '</svg>';
 
 const nombre = publies.length;
-const chapo = `${nombre} skill${nombre > 1 ? 's' : ''} pour l’instant, rangés en trois familles. Chaque carte donne le skill complet (.zip, pour Claude et ChatGPT) et sa version en un seul fichier (.md, pour les autres assistants).`;
-const page = (await readFile(join(SITE, 'index.html'), 'utf8'))
+const FAMILLES = ['', 'une famille', 'deux familles', 'trois familles'];
+// « Skazy Formation · UNC » : le nom usuel de chaque catégorie affichée.
+const surtitre = visibles.map((c) => (c.id === 'pro' ? c.sousTitre : c.titre)).join(' · ');
+const chapo = `${nombre} skill${nombre > 1 ? 's' : ''} pour l’instant, rangés en ${FAMILLES[visibles.length]}. Chaque carte donne le skill complet (.zip, pour Claude et ChatGPT) et sa version en un seul fichier (.md, pour les autres assistants).`;
+const page = avecCsp(await readFile(join(SITE, 'index.html'), 'utf8'))
+  .replace('<!-- @surtitre -->', echapper(surtitre))
   .replace('<!-- @icones -->', sprite)
   .replace('<!-- @catalogue -->', catalogue)
   .replace('<!-- @resume -->', echapper(chapo))
   .replace('<!-- @date -->', dateFr(aujourdhui));
 await writeFile(join(SITE, 'index.html'), page);
 // Documentation : même sprite d'icônes et même date que le catalogue.
-const documentation = (await readFile(join(SITE, 'documentation.html'), 'utf8'))
+const documentation = avecCsp(await readFile(join(SITE, 'documentation.html'), 'utf8'))
   .replace('<!-- @icones -->', sprite)
   .replace('<!-- @date -->', dateFr(aujourdhui));
 await writeFile(join(SITE, 'documentation.html'), documentation);

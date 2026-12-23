@@ -475,17 +475,9 @@ button {
   text-decoration: underline;
   cursor: pointer;
 }
-.carte--vide {
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 160px;
-  background: var(--surface-2);
-  box-shadow: none;
-  border-style: dashed;
-  color: var(--texte-doux);
-}
-.carte--vide::before {
-  background: var(--bord-fort);
+/* Icônes de la page (symboles), sans place à l’écran. */
+.sprite {
+  position: absolute;
 }
 
 /* ── Installation ──────────────────────────────────────── */

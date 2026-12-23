@@ -83,7 +83,7 @@ Contrôle visuel des rendus :
 
 ## Charte Skazy Formation
 
-- **La charte qui fait foi est celle du design system [design-skazy](https://github.com/gharel/design-skazy)** (Claude Design, projet `f89db454-87c5-41c4-bebe-3efb5e50fc4f`). Les skills n'ont pas de charte à eux. Les modèles `templates/plan-formation` et `templates/support-formation` sont la seule source de vérité de leur design : un écart entre un rendu et le modèle se corrige dans le skill. Si le modèle doit changer, on le modifie dans design-skazy, sans changer son design.
+- **La charte qui fait foi est celle du design system [design-skazy](https://github.com/gharel/design-skazy)**. Les skills n'ont pas de charte à eux. Les modèles `templates/plan-formation` et `templates/support-formation` sont la seule source de vérité de leur design : un écart entre un rendu et le modèle se corrige dans le skill. Si le modèle doit changer, on le modifie dans design-skazy, sans changer son design.
 - design-skazy exporte la charte dans son dossier `charte/` (`npm run charte` dans design-skazy) :
   - `charte.json` : couleurs (jetons), catégories, photos, contact, logos et textes standard de la page 2 du plan ;
   - `plan-formation.css` et `plan-formation.js` : feuille de style et ajustements du modèle de plan, que le HTML du plan reprend tels quels ;
@@ -114,5 +114,7 @@ Contrôle visuel des rendus :
 
 - **En français** : identifiants, commentaires, textes affichés, messages de commit en Conventional Commits (`feat(quiz): …`, `fix(plan): …`, `docs: …`).
 - Typographie française : espace insécable avant `: ; ? !` et entre un nombre et son unité. `charte.typographie()` s'en charge dans les rendus.
-- Le site est publié par `.github/workflows/publier.yml` à chaque push sur `main`, seulement si les vérifications passent.
+- Le site est publié par `.github/workflows/publier.yml` à chaque push sur `main`, seulement si les vérifications passent. Les installeurs sous macOS se testent à part (`installeurs-mac.yml`) : une machine Mac qui manque ne bloque pas la publication, un échec met ce flux au rouge.
+- Chaque page du site a une règle de sécurité (CSP), ajoutée par `npm run construire` avec l'empreinte du script en ligne. Pas de `style=""`, ni d'`onclick`, ni de fichier d'un autre site.
+- Une catégorie sans skill n'apparaît pas dans le catalogue.
 - Ne jamais committer `_site/`, `sorties/`, `.venv/`, `node_modules/`.

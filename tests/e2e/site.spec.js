@@ -18,8 +18,11 @@ test.describe('Catalogue', () => {
     await expect(cartes).toHaveCount(4);
     expect(await cartes.evaluateAll((l) => l.map((c) => c.dataset.skill))).toEqual(SKILLS);
     await expect(page.locator('#categorie-unc')).toBeVisible();
-    await expect(page.locator('#categorie-perso')).toBeVisible();
-    await expect(page.locator('.carte--vide')).toHaveCount(1);
+    // Aucun skill Perso : la catégorie n'apparaît pas, ni dans le catalogue, ni dans le texte.
+    await expect(page.locator('.categorie')).toHaveCount(2);
+    await expect(page.locator('#categorie-perso')).toHaveCount(0);
+    await expect(page.locator('.heros .surtitre')).toHaveText('Skazy Formation · UNC');
+    await expect(page.locator('#catalogue')).toContainText('rangés en deux familles');
   });
 
   test('les téléchargements existent', async ({ page, request }) => {
@@ -95,6 +98,33 @@ test.describe('Catalogue', () => {
     });
   }
 });
+
+for (const adresse of ['./', 'documentation.html']) {
+  test(`sécurité (CSP) sans violation : ${adresse}`, async ({ page }) => {
+    const erreurs = [];
+    page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.goto(adresse);
+    const regle = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(regle).toContain("object-src 'none'");
+    expect(regle).not.toContain('unsafe');
+    // Le script du thème (en ligne) et les modules tournent.
+    await page.evaluate(() => localStorage.setItem('skazy-outils:theme', '"dark"'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#bouton-theme')).toBeVisible();
+    // Un script étranger est refusé.
+    await page.evaluate(() => {
+      const s = document.createElement('script');
+      s.textContent = 'window.intrus = true';
+      document.body.append(s);
+    });
+    expect(await page.evaluate(() => window.intrus)).toBeUndefined();
+    expect(erreurs.filter((e) => !e.includes('inline script'))).toEqual([]);
+  });
+}
 
 test.describe('Documentation', () => {
   test('est reliée au catalogue et son sommaire mène à chaque section', async ({ page }) => {

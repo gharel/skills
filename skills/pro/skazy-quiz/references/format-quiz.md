@@ -71,9 +71,9 @@ L'enveloppe `{format, version, quiz}` est conseillée. Un objet `{title, descrip
 { "type": "order", "text": "Remettez dans l'ordre les étapes de la recopie.", "items": ["Sélectionner la cellule", "Saisir la poignée", "Faire glisser", "Vérifier"], "time": 45, "points": 1 }
 ```
 
-## Lien de partage
+## Lien du formateur
 
-Le script calcule le lien `https://gharel.github.io/quiz/#/partage?q=<données>`, où `<données>` est le JSON `{title, description, category, level, questions}` compressé en deflate brut, puis encodé en base64url sans remplissage. C'est la même méthode que le bouton « Partager » de l'application. Ce lien ouvre le quiz directement, prêt à jouer ou à enregistrer dans la bibliothèque. Les images intégrées en `data:` en sont retirées.
+Le script calcule le lien `https://gharel.github.io/quiz/#/partage?q=<données>`, où `<données>` est le JSON `{title, description, category, level, questions}` compressé en deflate brut, puis encodé en base64url sans remplissage. C'est la même méthode que le bouton « Partager » de l'application. Ce lien ouvre le quiz directement, prêt à jouer ou à enregistrer dans la bibliothèque. **Il contient les bonnes réponses et les explications**, que l'application attend pour corriger : il est réservé au formateur. Les participants, eux, vont sur https://gharel.github.io/quiz/ et tapent le code de la partie lancée en direct. Les images intégrées en `data:` en sont retirées.
 
 Sans exécution de code, on importe le fichier `.skazy-quiz.json` dans l'application : Bibliothèque > Importer.
 

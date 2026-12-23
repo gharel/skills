@@ -52,6 +52,22 @@ def test_lien_de_partage_aller_retour():
     assert len(donnees["questions"]) == 12
 
 
+def test_lien_reserve_au_formateur(tmp_path, capsys):
+    """Le lien porte les bonnes réponses : le fichier, l'affichage et les consignes le réservent au formateur."""
+    q, _ = rq.normaliser_quiz(quiz())
+    assert any(x.get("correct") for x in rq.lire_lien(rq.lien_partage(q))["questions"])
+    source = tmp_path / "quiz.json"
+    source.write_text(json.dumps(quiz(), ensure_ascii=False), encoding="utf-8")
+    fichiers, lien = rq.rendre(str(source), str(tmp_path), ["skazy"])
+    noms = [f.name for f in fichiers]
+    assert not [n for n in noms if n.endswith(".lien.txt")]
+    texte = next(f for f in fichiers if f.name.endswith(".lien-formateur.txt")).read_text(encoding="utf-8")
+    assert "réservé au formateur" in texte and "ne le donnez pas aux participants" in texte
+    assert texte.rstrip().endswith(lien)
+    consignes = (SKILLS / "skazy-quiz" / "SKILL.md").read_text(encoding="utf-8")
+    assert "le lien du quiz" not in consignes and "ne se donnent pas aux participants" in consignes
+
+
 def test_export_skazy():
     q, _ = rq.normaliser_quiz(quiz())
     e = rq.export_skazy(q)

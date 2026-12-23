@@ -1,9 +1,9 @@
 ---
 name: skazy-quiz
-description: "Crée le quiz d'évaluation d'une formation à partir de son support de formation (JSON du skill skazy-support-formation, PPTX, PDF, HTML ou texte) ou d'un cours, sans rien inventer d'absent du support. Questions progressives (QCM, choix multiples, vrai ou faux, réponse libre, curseur, remise en ordre) avec bonnes réponses et explications. Sorties au choix : fichier d'import Kahoot (.xlsx), script Google Forms (formulaire en mode quiz) ou JSON pour le Quiz de Skazy Formation, avec un lien direct qui ouvre le quiz. Demande aussi s'il faut ajouter le quiz à la bibliothèque du projet Quiz (dépôt gharel/quiz), au format du projet. À utiliser dès que l'on demande un quiz, un QCM, un vrai ou faux, un questionnaire d'évaluation, un test de positionnement ou un Kahoot à partir d'un support ou d'un cours."
+description: "Crée le quiz d'évaluation d'une formation à partir de son support de formation (JSON du skill skazy-support-formation, PPTX, PDF, HTML ou texte) ou d'un cours, sans rien inventer d'absent du support. Questions progressives (QCM, choix multiples, vrai ou faux, réponse libre, curseur, remise en ordre) avec bonnes réponses et explications. Sorties au choix : fichier d'import Kahoot (.xlsx), script Google Forms (formulaire en mode quiz) ou JSON pour le Quiz de Skazy Formation, avec un lien réservé au formateur qui ouvre le quiz. Demande aussi s'il faut ajouter le quiz à la bibliothèque du projet Quiz (dépôt gharel/quiz), au format du projet. À utiliser dès que l'on demande un quiz, un QCM, un vrai ou faux, un questionnaire d'évaluation, un test de positionnement ou un Kahoot à partir d'un support ou d'un cours."
 license: Propriétaire. Réservé à Skazy Formation.
 metadata:
-  version: '1.4.0'
+  version: '1.5.0'
   categorie: pro
   auteur: Guillaume Harel, Skazy Formation
   source: https://github.com/gharel/skills
@@ -15,11 +15,11 @@ metadata:
 
 Produire un quiz fiable, pédagogiquement progressif et **strictement fondé sur le support fourni**. Il est livré au format de son choix :
 
-| Sortie           | Fichier                                                                           | Usage                                                                                                               |
-| ---------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Quiz Skazy**   | `quiz-….skazy-quiz.json` et un lien `https://gharel.github.io/quiz/#/partage?q=…` | Le Quiz de Skazy Formation, en direct ou en solo. Le lien ouvre le quiz sans rien importer.                         |
-| **Kahoot**       | `quiz-….kahoot.xlsx`                                                              | Kahoot ! : créer un kahoot, Ajouter une question > Importer > Importer une feuille de calcul                        |
-| **Google Forms** | `quiz-….google-forms.gs`                                                          | Script à coller dans script.google.com. Il crée un formulaire en mode quiz (points, bonnes réponses, commentaires). |
+| Sortie           | Fichier                                                                                                      | Usage                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Quiz Skazy**   | `quiz-….skazy-quiz.json` et `quiz-….lien-formateur.txt` (lien `https://gharel.github.io/quiz/#/partage?q=…`) | Le Quiz de Skazy Formation, en direct ou en solo. Le lien ouvre le quiz sans rien importer. Il contient les bonnes réponses : **formateur seulement**. |
+| **Kahoot**       | `quiz-….kahoot.xlsx`                                                                                         | Kahoot ! : créer un kahoot, Ajouter une question > Importer > Importer une feuille de calcul                                                           |
+| **Google Forms** | `quiz-….google-forms.gs`                                                                                     | Script à coller dans script.google.com. Il crée un formulaire en mode quiz (points, bonnes réponses, commentaires).                                    |
 
 Un corrigé lisible (`quiz-….corrige.md`) est toujours fourni pour le formateur.
 
@@ -57,7 +57,7 @@ En plus de ces sorties, le quiz peut être **ajouté au projet Quiz** : fichier 
    - **Quiz Skazy** : tous les types sont possibles, y compris `text`, `slider` et `order`.
    - **Projet Quiz** : `level` est obligatoire (1, 2 ou 3) et les six types sont attendus. Si le quiz sert aussi pour Kahoot ou Google Forms, garde-les : ils y sont convertis ou écartés.
 7. **Produire les fichiers** :
-   - **Si tu peux exécuter du Python** : lance la commande ci-dessous. Elle écrit les fichiers et affiche le lien du quiz. Les dépendances sont `openpyxl` (pour Kahoot), le reste n'utilise que la bibliothèque standard.
+   - **Si tu peux exécuter du Python** : lance la commande ci-dessous. Elle écrit les fichiers et affiche le lien du formateur. Les dépendances sont `openpyxl` (pour Kahoot), le reste n'utilise que la bibliothèque standard.
 
      ```bash
      python scripts/rendre_quiz.py quiz.json --sortie <dossier> --formats skazy,kahoot,forms,corrige
@@ -69,11 +69,12 @@ En plus de ces sorties, le quiz peut être **ajouté au projet Quiz** : fichier 
 
    - **Sinon** :
      - donne le JSON complet dans un bloc de code ;
-     - invite l'utilisateur à l'importer dans le Quiz (https://gharel.github.io/quiz/, Bibliothèque > Importer), ou à lancer la commande ci-dessus sur son poste pour obtenir aussi le fichier Kahoot, le script Google Forms et le lien ;
+     - invite l'utilisateur à l'importer dans le Quiz (https://gharel.github.io/quiz/, Bibliothèque > Importer), ou à lancer la commande ci-dessus sur son poste pour obtenir aussi le fichier Kahoot, le script Google Forms et le lien du formateur ;
      - si l'utilisateur ne veut que Kahoot, tu peux donner directement le tableau à coller dans le modèle Kahoot (voir references/kahoot.md) ;
      - pour le projet Quiz, donne le contenu de `src/data/quizzes/<id>.ts` écrit au format de [references/projet-quiz.md](references/projet-quiz.md), et les deux lignes à ajouter dans `index.ts`.
 8. **Livrer.**
-   - Donne les paramètres retenus, le lien du quiz et les fichiers.
+   - Donne les paramètres retenus, le lien du formateur et les fichiers.
+   - Dis toujours que ce lien et le fichier `.skazy-quiz.json` **contiennent les bonnes réponses** et ne se donnent pas aux participants. Le formateur ouvre le lien, quitte la partie (le quiz est alors dans sa bibliothèque, protégée par le mot de passe formateur), puis clique sur « Lancer en direct ». Les participants vont sur https://gharel.github.io/quiz/ et tapent le code affiché. N'écris jamais le lien du formateur dans un support, une slide ou un message destiné aux participants.
    - Explique en une ligne comment importer chaque sortie.
    - Signale les questions converties ou écartées pour Kahoot ou Forms.
    - Projet Quiz : indique les fichiers ajoutés ou modifiés dans le dépôt et le résultat de `npm test` et `npm run build`. Ne fais ni commit ni push sans accord explicite : un push sur `main` publie le quiz pour tous. Message proposé : `feat(quiz): <titre du quiz>`.
@@ -87,7 +88,7 @@ En plus de ces sorties, le quiz peut être **ajouté au projet Quiz** : fichier 
 
 ## Fichiers du skill
 
-- `scripts/rendre_quiz.py` : contrôle du JSON (règles de l'éditeur du Quiz et contrôles pédagogiques), puis production du JSON Skazy Quiz, du lien de partage, du fichier Kahoot, du script Google Forms, du corrigé et du fichier du projet Quiz (avec ses règles et l'inscription dans le dépôt).
+- `scripts/rendre_quiz.py` : contrôle du JSON (règles de l'éditeur du Quiz et contrôles pédagogiques), puis production du JSON Skazy Quiz, du lien du formateur, du fichier Kahoot, du script Google Forms, du corrigé et du fichier du projet Quiz (avec ses règles et l'inscription dans le dépôt).
 - `references/regles-qcm.md` : règles de rédaction, progression, distracteurs.
 - `references/format-quiz.md` : format Skazy Quiz v1, type par type, avec les limites de l'éditeur.
 - `references/kahoot.md` : modèle d'import Kahoot et conversions.
@@ -95,4 +96,4 @@ En plus de ces sorties, le quiz peut être **ajouté au projet Quiz** : fichier 
 - `references/projet-quiz.md` : ajout à la bibliothèque du projet Quiz (dépôt `gharel/quiz`) : règles, format du fichier, commandes.
 - `exemples/quiz-exemple.json` : quiz de 12 questions (Excel, les bases) qui utilise les 6 types.
 
-Version 1.3.0. Sources, mises à jour et autres skills : https://gharel.github.io/skills/
+Version 1.5.0. Sources, mises à jour et autres skills : https://gharel.github.io/skills/

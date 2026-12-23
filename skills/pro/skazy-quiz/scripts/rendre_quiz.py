@@ -231,8 +231,19 @@ def export_skazy(q: dict) -> dict:
     return {"format": "skazy-quiz", "version": 1, "quiz": quiz}
 
 
+NOTE_LIEN = (
+    "Lien réservé au formateur : il contient les bonnes réponses, ne le donnez pas aux participants. "
+    "Ouvrez-le, puis quittez la partie : le quiz est dans votre bibliothèque (mot de passe formateur demandé). Cliquez sur « Lancer en direct » : "
+    "les participants vont sur {} et tapent le code affiché."
+).format(URL_QUIZ)
+
+
 def lien_partage(q: dict) -> str:
-    """Lien qui ouvre le quiz dans l'application Quiz (mêmes données que encodeShare())."""
+    """Lien du formateur : il ouvre le quiz dans l'application Quiz (mêmes données que encodeShare()).
+
+    Il contient les bonnes réponses et les explications, que l'application attend pour corriger : il ne se
+    donne pas aux participants, qui rejoignent la partie en direct avec le code affiché.
+    """
     questions = [{k: v for k, v in x.items() if not (k == "image" and str(v).startswith("data:"))} for x in q["questions"]]
     quiz = {"title": q["title"], "description": q["description"], "category": q["category"]}
     if q.get("level"):
@@ -770,8 +781,8 @@ def rendre(chemin_json: str, sortie: str | None = None, formats=("skazy", "kahoo
         f = dossier / (base + ".skazy-quiz.json")
         f.write_text(json.dumps(export_skazy(q), ensure_ascii=False, indent=2), encoding="utf-8")
         fichiers.append(f)
-        f = dossier / (base + ".lien.txt")
-        f.write_text(lien + "\n", encoding="utf-8")
+        f = dossier / (base + ".lien-formateur.txt")
+        f.write_text(NOTE_LIEN + "\n\n" + lien + "\n", encoding="utf-8")
         fichiers.append(f)
     if "kahoot" in formats:
         f = dossier / (base + ".kahoot.xlsx")
@@ -821,7 +832,8 @@ def main() -> None:
     fichiers, lien = rendre(args.json, args.sortie, formats, args.projet)
     for f in fichiers:
         print(f)
-    print("Lien du quiz : " + lien)
+    print(NOTE_LIEN)
+    print("Lien du formateur : " + lien)
 
 
 if __name__ == "__main__":

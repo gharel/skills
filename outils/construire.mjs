@@ -234,7 +234,7 @@ function versionUnFichier(s, annexes) {
   const morceaux = [
     `# ${s.titre} (skill ${s.nom}, version ${s.version})`,
     '',
-    `> Version en un seul fichier du skill \`${s.nom}\`, pour les assistants qui n'importent pas de dossier de skill (GPT personnalisés, Gems, projets, agents).`,
+    `> Version en un seul fichier du skill \`${s.nom}\`, pour les assistants qui n'importent pas de dossier de skill (projets, agents, espaces).`,
     `> Les scripts de rendu ne sont pas inclus : joignez aussi le contenu du .zip (scripts et charte) et activez l'exécution de code.`,
     `> Source et mises à jour : ${URL_SITE}`,
     '',

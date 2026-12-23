@@ -1,0 +1,46 @@
+# Les installeurs sous macOS (installer.sh, et installer.ps1 sous PowerShell 7), à chaque push sur main.
+# Flux séparé de la publication : GitHub manque parfois de machines Mac, et la tâche attend alors des heures
+# sans rien bloquer. Un vrai échec reste visible : ce flux passe au rouge et GitHub envoie un e-mail.
+# Un nouveau push remplace l'essai précédent, terminé ou en attente.
+name: Installeurs (macOS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installeurs-mac
+  cancel-in-progress: true
+
+jobs:
+  installeurs:
+    name: Installeurs (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      DESIGN_SKAZY: ${{ github.workspace }}/design-skazy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Récupérer design-skazy, source de la charte (dépôt privé)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: gharel/design-skazy
+          ssh-key: ${{ secrets.DESIGN_SKAZY_CLE }}
+          persist-credentials: false
+          path: design-skazy
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Construire le site
+        run: npm run construire
+      - name: Tests des installeurs
+        run: npm run test:installeurs

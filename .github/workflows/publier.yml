@@ -70,14 +70,15 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Les installeurs sur les trois systèmes : installer.sh (Ubuntu, macOS), installer.ps1 sous
-  # PowerShell 5.1 (Windows) et 7 (partout). WSL ne tourne pas ici : vérification à la main.
+  # Les installeurs sous Linux et Windows : installer.sh (Ubuntu), installer.ps1 sous PowerShell 5.1
+  # (Windows) et 7 (partout). macOS a son propre flux, installeurs-mac.yml : GitHub manque parfois de
+  # machines Mac, et l'attente ne doit pas bloquer la publication. WSL se vérifie à la main.
   installeurs:
     name: Installeurs (${{ matrix.systeme }})
     strategy:
       fail-fast: false
       matrix:
-        systeme: [ubuntu-latest, macos-latest, windows-latest]
+        systeme: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.systeme }}
     env:
       DESIGN_SKAZY: ${{ github.workspace }}/design-skazy

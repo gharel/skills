@@ -201,6 +201,11 @@ export function controler(skill) {
     erreurs.push(`${ou} : metadata.statut doit valoir ${STATUTS.join(', ')}.`);
   if (donnees.metadata?.remplace_par && !['deprecie', 'retire'].includes(statut))
     erreurs.push(`${ou} : metadata.remplace_par suppose le statut deprecie ou retire.`);
+  const annoncee = skill.corps.match(/^Version (\d+\.\d+\.\d+)\./m)?.[1];
+  if (annoncee && annoncee !== version)
+    erreurs.push(
+      `${ou} : la ligne « Version ${annoncee} » diffère de metadata.version (${version}).`,
+    );
   const lignes = skill.texte.split('\n').length;
   if (lignes > 500)
     erreurs.push(

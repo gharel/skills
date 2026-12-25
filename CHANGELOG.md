@@ -4,6 +4,10 @@ Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md
 
 ## 2026-12-25
 
+### creation-app 1.0.1
+
+- Un nouveau projet ne reçoit plus de `CLAUDE.md` qui ne fait qu'importer `AGENTS.md` : Claude Code lit `AGENTS.md` directement.
+
 ### creation-app 1.0.0
 
 - Premier skill Perso. Quatre questions (contexte, sujet, nombre de noms et d'icônes, nombre de couleurs), puis des propositions dans le design system du contexte : design-skazy (pro), ui.shadcn.com (perso) ou GitHub Primer (UNC).

@@ -9,7 +9,7 @@ Tout reste sur le poste : ni `git init`, ni dépôt GitHub.
 1. **Comparer** brièvement trois à cinq apps existantes sur le sujet, si tu peux chercher : ce qu'elles font bien, ce qui manque. Citer les sources.
 2. **Maquette** : `maquette/index.html`, autonome, avec le design system du contexte et l'identité choisie. Les écrans principaux, avec du contenu réaliste, en clair et en sombre, à 320, 360, 390, 820 et 1440 px. La regarder en captures avant de la montrer.
 3. **Specs** : `docs/specs/001-<sujet>.md`, une par fonctionnalité, courtes. Contexte, critères d'acceptation vérifiables, hors périmètre, statut. Y répondre à deux questions : qui peut ouvrir l'app, et où vont les données ?
-4. **Consignes** : `AGENTS.md` (projet, pile, règles, commandes) et `CLAUDE.md` qui contient `@AGENTS.md`.
+4. **Consignes** : `AGENTS.md` à la racine (projet, pile, règles, commandes). Pas de `CLAUDE.md` qui ne ferait que l'importer : Claude Code lit `AGENTS.md` directement.
 5. **ADR** : identité, design system, pile, données, au statut « proposé ».
 
 Montrer la maquette, résumer les specs et les décisions, poser les questions restantes en une fois. **Arrêt 2.** Une fois le dossier validé, passer specs et ADR à « accepté », avec la date.

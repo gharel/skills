@@ -1,0 +1,12 @@
+interface:
+  display_name: Création d'une app
+  short_description: Cadre une nouvelle app en quatre questions, propose noms, icônes et couleurs, puis la mène de la maquette à la mise en ligne, avec specs et ADR.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+    - chatgpt
+    - codex
+    - api
+    - atlas
+  allow_implicit_invocation: true

@@ -7,23 +7,21 @@ const SKILLS = [
   'skazy-support-formation',
   'skazy-quiz',
   'notation-etudiants',
+  'creation-app',
 ];
 
 test.describe('Catalogue', () => {
-  test('présente les skills Pro dans l’ordre de la chaîne, puis les skills UNC', async ({
-    page,
-  }) => {
+  test('présente les skills Pro dans l’ordre de la chaîne, puis UNC et Perso', async ({ page }) => {
     await page.goto('./');
     await expect(page).toHaveTitle('Skills IA · Skazy Formation');
     const cartes = page.locator('.carte[data-skill]');
-    await expect(cartes).toHaveCount(4);
+    await expect(cartes).toHaveCount(SKILLS.length);
     expect(await cartes.evaluateAll((l) => l.map((c) => c.dataset.skill))).toEqual(SKILLS);
     await expect(page.locator('#categorie-unc')).toBeVisible();
-    // Aucun skill Perso : la catégorie n'apparaît pas, ni dans le catalogue, ni dans le texte.
-    await expect(page.locator('.categorie')).toHaveCount(2);
-    await expect(page.locator('#categorie-perso')).toHaveCount(0);
-    await expect(page.locator('.heros .surtitre')).toHaveText('Skazy Formation · UNC');
-    await expect(page.locator('#catalogue')).toContainText('rangés en deux familles');
+    await expect(page.locator('#categorie-perso')).toBeVisible();
+    await expect(page.locator('.categorie')).toHaveCount(3);
+    await expect(page.locator('.heros .surtitre')).toHaveText('Skazy Formation · UNC · Perso');
+    await expect(page.locator('#catalogue')).toContainText('rangés en trois familles');
   });
 
   test('les téléchargements existent', async ({ page, request }) => {

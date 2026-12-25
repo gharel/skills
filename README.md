@@ -8,7 +8,7 @@ Skills IA génériques de Guillaume Harel, au format ouvert [Agent Skills](https
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Pro · Skazy Formation** | `skazy-plan-formation` : plan de formation A4 (HTML, PDF, DOCX) · `skazy-support-formation` : support de formation (HTML, PDF, PPTX) · `skazy-quiz` : quiz (Kahoot, Google Forms, Quiz Skazy, bibliothèque du projet Quiz) |
 | **UNC**                   | `notation-etudiants` : correction de TP rendus par mail (GitHub, déploiement), un onglet par étudiant (Google Sheets, XLSX) et estimation indicative de l'usage de l'IA                                                    |
-| **Perso**                 | bientôt                                                                                                                                                                                                                    |
+| **Perso**                 | `creation-app` : cadrer une nouvelle app en quatre questions, proposer noms, icônes et couleurs, puis la mener de la maquette à la mise en ligne, avec specs et ADR                                                        |
 
 ## Installer
 

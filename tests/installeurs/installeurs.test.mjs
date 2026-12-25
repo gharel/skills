@@ -22,6 +22,7 @@ const SKILLS = [
   'skazy-support-formation',
   'skazy-quiz',
   'notation-etudiants',
+  'creation-app',
 ];
 const MARQUE = 'source: https://github.com/gharel/skills';
 

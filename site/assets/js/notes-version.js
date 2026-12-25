@@ -4,6 +4,14 @@
  */
 export const NOTES = [
   {
+    version: '1.2.0',
+    date: '25 décembre 2026',
+    points: [
+      'Nouveau skill « Création d’une app » : quatre questions, des noms, des icônes et des couleurs au choix, puis la maquette, les specs, le code et la mise en ligne.',
+      'La catégorie Perso rejoint le catalogue.',
+    ],
+  },
+  {
     version: '1.1.0',
     date: '24 décembre 2026',
     points: [

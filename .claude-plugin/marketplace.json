@@ -29,6 +29,17 @@
       "skills": [
         "./skills/unc/notation-etudiants"
       ]
+    },
+    {
+      "name": "perso",
+      "displayName": "Perso · Usage personnel",
+      "description": "Les skills du quotidien.",
+      "source": "./",
+      "strict": false,
+      "homepage": "https://gharel.github.io/skills/",
+      "skills": [
+        "./skills/perso/creation-app"
+      ]
     }
   ]
 }

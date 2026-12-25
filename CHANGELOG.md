@@ -2,6 +2,17 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-25
+
+### creation-app 1.0.0
+
+- Premier skill Perso. Quatre questions (contexte, sujet, nombre de noms et d'icônes, nombre de couleurs), puis des propositions dans le design system du contexte : design-skazy (pro), ui.shadcn.com (perso) ou GitHub Primer (UNC).
+- Après validation : maquette, specs, code, commit, push, déploiement, ajout à la page Pro ou Perso et au tableau de bord, avec un ADR par décision.
+
+### Site 1.2.0
+
+- La catégorie Perso apparaît au catalogue.
+
 ## 2026-12-24
 
 ### notation-etudiants 1.3.2

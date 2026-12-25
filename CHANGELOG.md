@@ -2,6 +2,12 @@
 
 Les versions sont propres à chaque skill (`metadata.version` dans son `SKILL.md`). Les entrées les plus récentes sont en haut.
 
+## 2026-12-26
+
+### creation-app 1.0.2
+
+- La relecture de la maquette et des specs se note au tableau de bord dès leur remise, sans attendre la mise en ligne.
+
 ## 2026-12-25
 
 ### creation-app 1.0.1

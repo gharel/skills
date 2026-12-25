@@ -4,7 +4,7 @@ description: "Cadre une nouvelle application puis la mène jusqu'à sa mise en l
 license: Propriétaire.
 compatibility: Les propositions marchent dans tout assistant. La maquette, le code et la mise en ligne demandent un accès aux fichiers, à git et à GitHub.
 metadata:
-  version: '1.0.1'
+  version: '1.0.2'
   categorie: perso
   auteur: Guillaume Harel
   source: https://github.com/gharel/skills
@@ -78,4 +78,4 @@ Chaque décision qui engage la suite a son ADR dans `docs/adr/`, écrit **quand 
 - Ne rien inventer : ni validation, ni résultat de test, ni disponibilité d'un nom. Ce qui n'est pas vérifié est dit.
 - Ne jamais demander, lire ni écrire un mot de passe ou une clé. Aucune donnée personnelle dans la maquette ni dans les exemples.
 
-Version 1.0.1. Sources et mises à jour : https://gharel.github.io/skills/
+Version 1.0.2. Sources et mises à jour : https://gharel.github.io/skills/

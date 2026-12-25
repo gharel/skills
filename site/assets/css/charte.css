@@ -2,8 +2,11 @@
  * Charte graphique Skazy Formation, d'après le design system design-skazy (tokens/colors.css,
  * typography.css, spacing.css), reprise de l'Atelier d'exercices IA. Seul fichier où une couleur
  * est écrite.
- * Chaque outil garde sa couleur de l'arc-en-ciel, celle de son favicon : --outil-a → --outil-b
- * (dégradé), --outil-texte (texte, contraste AA sur la surface et sur --outil-pale).
+ * Chaque outil garde sa couleur de l'arc-en-ciel à huit teintes (rouge, orange, jaune, vert,
+ * turquoise, bleu, indigo, violet, toujours dans cet ordre), celle de son favicon : --outil-a → --outil-b
+ * (dégradé), --outil-texte (texte, contraste AA sur la surface et sur --outil-pale). Les outils de
+ * l'équipe (design-skazy) ont tous le vert Skazy ; les logiciels à installer (Anonymiseur), hors
+ * de l'arc-en-ciel, le gris graphite.
  */
 
 @font-face {
@@ -76,14 +79,53 @@
   --vert-b: #02934a;
   --vert-texte: #02753b;
   --vert-pale: #e6f4ed;
+  --turquoise-a: #2ee6c8;
+  --turquoise-b: #0a9396;
+  --turquoise-texte: #07787b;
+  --turquoise-pale: #e6f4f4;
   --bleu-a: #29c9fa;
   --bleu-b: #135ae4;
   --bleu-texte: #1150c9;
   --bleu-pale: #e7effc;
+  --indigo-a: #8c8bff;
+  --indigo-b: #4a3ae6;
+  --indigo-texte: #4433d6;
+  --indigo-pale: #ecebfd;
   --violet-a: #d578f0;
   --violet-b: #701fe6;
   --violet-texte: #6a1dd9;
   --violet-pale: #f1e9fd;
+  /* Relais (à venir) : rose, hors de l'arc-en-ciel des huit premiers outils */
+  --rose-a: #ff7eb6;
+  --rose-b: #d81b72;
+  --rose-texte: #b3125d;
+  --rose-pale: #fde8f1;
+  /* Learn : vert sauge de son favicon, distinct du vert Skazy des outils de l'équipe */
+  --sauge-a: #6db898;
+  --sauge-b: #3d7a62;
+  --sauge-texte: #2f6650;
+  --sauge-pale: #e6f3ed;
+  /* Icebreaker : turquoise glace de son favicon, hors de l'arc-en-ciel */
+  --glace-a: #22c7b8;
+  --glace-b: #008c80;
+  --glace-texte: #00796f;
+  --glace-pale: #e0f5f3;
+  /* Forms : vert anis de son favicon, hors de l'arc-en-ciel */
+  --anis-a: #a8d83a;
+  --anis-b: #4c8f12;
+  --anis-texte: #3a730a;
+  --anis-pale: #eef7dc;
+
+  /* Les outils de l'équipe : le vert Skazy de leur favicon */
+  --skazy-a: #6db898;
+  --skazy-b: #3d7a62;
+
+  /* Les logiciels à installer : graphite, celui de leur pastille. Le foncé garde 2,2:1 au moins
+     sur les fonds sombres (comme l'arc-en-ciel) et 3:1 au moins sous l'icône blanche. */
+  --logiciel-a: #7d8791;
+  --logiciel-b: #525b65;
+  --logiciel-texte: #495057;
+  --logiciel-pale: #e9ecef;
 
   /* Typographie */
   --police: 'Georama', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -151,10 +193,24 @@
     --jaune-pale: #4d3b19;
     --vert-texte: #7ce963;
     --vert-pale: #193928;
+    --turquoise-texte: #2ee6c8;
+    --turquoise-pale: #173a3a;
     --bleu-texte: #29c9fa;
     --bleu-pale: #1c2c4a;
+    --indigo-texte: #a5a4ff;
+    --indigo-pale: #26244a;
     --violet-texte: #d991f2;
     --violet-pale: #311f4b;
+    --rose-texte: #ff8fc2;
+    --rose-pale: #4a1d33;
+    --sauge-texte: #8fd1b5;
+    --sauge-pale: #1d3a30;
+    --glace-texte: #5fdccf;
+    --glace-pale: #133a37;
+    --anis-texte: #b5e05a;
+    --anis-pale: #26360f;
+    --logiciel-texte: #ced4da;
+    --logiciel-pale: #2f3439;
   }
 }
 
@@ -185,10 +241,24 @@
   --jaune-pale: #4d3b19;
   --vert-texte: #7ce963;
   --vert-pale: #193928;
+  --turquoise-texte: #2ee6c8;
+  --turquoise-pale: #173a3a;
   --bleu-texte: #29c9fa;
   --bleu-pale: #1c2c4a;
+  --indigo-texte: #a5a4ff;
+  --indigo-pale: #26244a;
   --violet-texte: #d991f2;
   --violet-pale: #311f4b;
+  --rose-texte: #ff8fc2;
+  --rose-pale: #4a1d33;
+  --sauge-texte: #8fd1b5;
+  --sauge-pale: #1d3a30;
+  --glace-texte: #5fdccf;
+  --glace-pale: #133a37;
+  --anis-texte: #b5e05a;
+  --anis-pale: #26360f;
+  --logiciel-texte: #ced4da;
+  --logiciel-pale: #2f3439;
 }
 
 /*
@@ -224,15 +294,63 @@
   --outil-texte: var(--vert-texte);
   --outil-pale: var(--vert-pale);
 }
+[data-couleur='turquoise'] {
+  --outil-a: var(--turquoise-a);
+  --outil-b: var(--turquoise-b);
+  --outil-texte: var(--turquoise-texte);
+  --outil-pale: var(--turquoise-pale);
+}
 [data-couleur='bleu'] {
   --outil-a: var(--bleu-a);
   --outil-b: var(--bleu-b);
   --outil-texte: var(--bleu-texte);
   --outil-pale: var(--bleu-pale);
 }
+[data-couleur='indigo'] {
+  --outil-a: var(--indigo-a);
+  --outil-b: var(--indigo-b);
+  --outil-texte: var(--indigo-texte);
+  --outil-pale: var(--indigo-pale);
+}
 [data-couleur='violet'] {
   --outil-a: var(--violet-a);
   --outil-b: var(--violet-b);
   --outil-texte: var(--violet-texte);
   --outil-pale: var(--violet-pale);
+}
+[data-couleur='rose'] {
+  --outil-a: var(--rose-a);
+  --outil-b: var(--rose-b);
+  --outil-texte: var(--rose-texte);
+  --outil-pale: var(--rose-pale);
+}
+[data-couleur='glace'] {
+  --outil-a: var(--glace-a);
+  --outil-b: var(--glace-b);
+  --outil-texte: var(--glace-texte);
+  --outil-pale: var(--glace-pale);
+}
+[data-couleur='anis'] {
+  --outil-a: var(--anis-a);
+  --outil-b: var(--anis-b);
+  --outil-texte: var(--anis-texte);
+  --outil-pale: var(--anis-pale);
+}
+[data-couleur='sauge'] {
+  --outil-a: var(--sauge-a);
+  --outil-b: var(--sauge-b);
+  --outil-texte: var(--sauge-texte);
+  --outil-pale: var(--sauge-pale);
+}
+[data-couleur='skazy'] {
+  --outil-a: var(--skazy-a);
+  --outil-b: var(--skazy-b);
+  --outil-texte: var(--primaire-texte);
+  --outil-pale: var(--primaire-pale);
+}
+[data-couleur='logiciel'] {
+  --outil-a: var(--logiciel-a);
+  --outil-b: var(--logiciel-b);
+  --outil-texte: var(--logiciel-texte);
+  --outil-pale: var(--logiciel-pale);
 }

@@ -12,7 +12,7 @@ Tout reste sur le poste : ni `git init`, ni dépôt GitHub.
 4. **Consignes** : `AGENTS.md` à la racine (projet, pile, règles, commandes). Pas de `CLAUDE.md` qui ne ferait que l'importer : Claude Code lit `AGENTS.md` directement.
 5. **ADR** : identité, design system, pile, données, au statut « proposé ».
 
-Montrer la maquette, résumer les specs et les décisions, poser les questions restantes en une fois. **Arrêt 2.** Une fois le dossier validé, passer specs et ADR à « accepté », avec la date.
+Montrer la maquette, résumer les specs et les décisions, poser les questions restantes en une fois. Dès la remise, noter au tableau de bord la relecture de la maquette et des specs (commandes au § 6, « Tableau de bord ») ; si le projet n'est pas encore au tableau, le dire et l'ajouter ensuite. **Arrêt 2.** Une fois le dossier validé, passer specs et ADR à « accepté », avec la date.
 
 ## 4. Coder, committer, pousser
 
@@ -42,7 +42,7 @@ Après l'accord :
 
 ## 6. Référencer
 
-Seulement quand l'app est en ligne.
+Seulement quand l'app est en ligne, sauf les relectures, notées dès la remise (§ 3).
 
 ### Page Pro ou Perso
 
@@ -60,7 +60,7 @@ Outils dans `~/www/gharel.github.io/tableau/_outils/`, mode d'emploi dans leur `
 
 1. `node publier.mjs` : relève le nouveau projet.
 2. `node suivi.mjs ouvrir`, ajouter l'identifiant du dossier à la liste `pro` ou `perso` des réglages (et `noms`, `icones` si besoin), puis **toujours** `node suivi.mjs fermer`. Pour une app UNC, demander s'il faut la ranger en Pro ou en Perso, les deux seuls groupes du tableau ; sans choix, elle reste « À classer ».
-3. Ce qui attend l'utilisateur : `node suivi.mjs ajouter <projet> "<texte>" vous <essai|relecture|décision|action> - "<note>"`. Une maquette ou un texte confié à relire y est noté dès la remise ; si le projet n'est pas encore au tableau, le dire et l'ajouter ensuite.
+3. Ce qui attend l'utilisateur : `node suivi.mjs ajouter <projet> "<texte>" vous <essai|relecture|décision|action> - "<note>"`.
 4. `node publier.mjs`, puis `node suivi.mjs liste <projet>` pour vérifier.
 
 Ne jamais modifier `donnees.json` à la main, ni afficher ou copier la clé du poste. Sans cette clé, donner à l'utilisateur le texte à ajouter.
